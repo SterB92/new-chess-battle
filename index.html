@@ -13,17 +13,24 @@
     </header>
 
     <main class="zone-principale">
-        <!-- Colonne gauche : pièces capturées + défausse des cartes jouées -->
-        <aside class="colonne-gauche" aria-label="Captures et défausse">
-            <div class="panneau-captures">
-                <div class="bloc-capture">
-                    <h2>Prises par les Noirs</h2>
-                    <div id="captures-par-noirs" class="liste-pieces-prises"></div>
-                </div>
-                <div class="bloc-capture">
-                    <h2>Prises par les Blancs</h2>
-                    <div id="captures-par-blancs" class="liste-pieces-prises"></div>
-                </div>
+        <!-- Haut : pièces capturées côte à côte -->
+        <aside class="panneau-captures" aria-label="Pièces capturées">
+            <div class="bloc-capture">
+                <h2>Prises par les Noirs</h2>
+                <div id="captures-par-noirs" class="liste-pieces-prises"></div>
+            </div>
+            <div class="bloc-capture">
+                <h2>Prises par les Blancs</h2>
+                <div id="captures-par-blancs" class="liste-pieces-prises"></div>
+            </div>
+        </aside>
+
+        <!-- Colonne gauche : pioche au-dessus, carte jouée juste en dessous -->
+        <aside class="colonne-cartes-cote" aria-label="Pioche et carte jouée">
+            <div class="zone-pioche">
+                <h2>Pioche (<span id="compteur-pioche">25</span>)</h2>
+                <button id="btn-pioche" class="carte-pioche" type="button" aria-label="Piocher une carte"></button>
+                <p id="info-pioche" class="info-pioche">Appuyez pour piocher</p>
             </div>
 
             <div class="zone-defausse-conteneur">
@@ -34,7 +41,7 @@
             </div>
         </aside>
 
-        <!-- Colonne centrale : annonces, échiquier, mains des joueurs -->
+        <!-- Centre : annonces, échiquier, mains des joueurs -->
         <section class="zone-plateau">
             <div class="bandeau-infos-jeu">
                 <div id="journal-action" class="journal-action" role="log" aria-live="polite">
@@ -62,14 +69,8 @@
             </div>
         </section>
 
-        <!-- Colonne droite : pioche de 25 cartes + bouton nouvelle partie -->
-        <aside class="colonne-droite">
-            <div class="zone-pioche">
-                <h2>Pioche (<span id="compteur-pioche">25</span>)</h2>
-                <button id="btn-pioche" class="carte-pioche" type="button" aria-label="Piocher une carte"></button>
-                <p id="info-pioche" class="info-pioche">Appuyez pour piocher</p>
-            </div>
-
+        <!-- Bas / droite : bouton nouvelle partie -->
+        <aside class="panneau-controles">
             <button id="btn-reinitialiser" class="bouton-action" type="button">
                 Nouvelle partie
             </button>
