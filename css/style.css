@@ -74,24 +74,50 @@ body {
 }
 
 .bloc-capture {
-    background-color: var(--fond-panneau);
-    border: 1px solid var(--bordure-echiquier);
     border-radius: 6px;
     padding: 8px;
     min-height: 88px;
     min-width: 0;
 }
 
+/* Prises par les Noirs (pièces blanches prises) sur fond marron foncé */
+.bloc-capture-noirs {
+    background-color: var(--piece-marron);
+    border: 2px solid var(--piece-ecru);
+    color: var(--piece-ecru);
+}
+
+.bloc-capture-noirs h2 {
+    color: var(--piece-ecru);
+    border-bottom: 1px solid var(--case-claire);
+}
+
+/* Prises par les Blancs (pièces noires prises) sur fond écru */
+.bloc-capture-blancs {
+    background-color: var(--piece-ecru);
+    border: 2px solid var(--piece-marron);
+    color: var(--piece-marron);
+}
+
+.bloc-capture-blancs h2 {
+    color: var(--piece-marron);
+    border-bottom: 1px solid var(--case-foncee);
+}
+
 .bloc-capture h2,
 .zone-defausse-conteneur h2,
 .zone-pioche h2 {
     font-size: var(--taille-sous-titre);
-    border-bottom: 1px solid var(--case-foncee);
     padding-bottom: 5px;
     margin-bottom: 8px;
-    color: var(--case-claire);
     text-align: center;
     white-space: nowrap;
+}
+
+.zone-defausse-conteneur h2,
+.zone-pioche h2 {
+    border-bottom: 1px solid var(--case-foncee);
+    color: var(--case-claire);
 }
 
 .liste-pieces-prises {
@@ -268,7 +294,7 @@ body {
     transform: translate(-50%, -50%) scale(1.1);
 }
 
-/* Mains des joueurs sous le plateau : 5 cartes sur une seule ligne */
+/* Mains des joueurs sous le plateau : fonds écru pour Blancs et marron pour Noirs */
 .zone-mains-joueurs {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -277,24 +303,41 @@ body {
 }
 
 .bloc-main {
-    background-color: var(--fond-panneau);
-    border: 2px solid var(--bordure-echiquier);
     border-radius: 6px;
     padding: 8px 6px;
     min-height: 108px;
-    opacity: 0.7;
-    transition: opacity 0.2s, border-color 0.2s;
+    opacity: 0.72;
+    transition: opacity 0.2s, box-shadow 0.2s;
     min-width: 0;
+}
+
+.bloc-main-blanc {
+    background-color: var(--piece-ecru);
+    border: 2px solid var(--piece-marron);
+    color: var(--piece-marron);
+}
+
+.bloc-main-blanc h3 {
+    color: var(--piece-marron);
+}
+
+.bloc-main-noir {
+    background-color: var(--piece-marron);
+    border: 2px solid var(--piece-ecru);
+    color: var(--piece-ecru);
+}
+
+.bloc-main-noir h3 {
+    color: var(--piece-ecru);
 }
 
 .bloc-main.actif {
     opacity: 1;
-    border-color: var(--case-claire);
+    box-shadow: 0 0 12px rgba(255, 235, 59, 0.55);
 }
 
 .bloc-main h3 {
     font-size: var(--taille-sous-titre);
-    color: var(--case-claire);
     text-align: center;
     margin-bottom: 6px;
     white-space: nowrap;
