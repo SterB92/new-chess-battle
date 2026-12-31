@@ -35,34 +35,26 @@ body {
     flex-wrap: wrap;
     justify-content: center;
     align-items: flex-start;
-    gap: 20px;
-    padding: 16px;
+    gap: 16px;
+    padding: 14px;
     width: 100%;
     max-width: 1320px;
 }
 
-/* Colonne gauche : captures et défausse */
-.colonne-gauche {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    width: min(94vw, 440px);
-}
-
+/* Captures côte à côte */
 .panneau-captures {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
-    width: 100%;
+    width: min(94vw, 560px);
 }
 
 .bloc-capture {
     background-color: var(--fond-panneau);
     border: 1px solid var(--bordure-echiquier);
     border-radius: 6px;
-    padding: 10px 8px;
-    min-height: 120px;
+    padding: 8px;
+    min-height: 95px;
     min-width: 0;
 }
 
@@ -71,7 +63,7 @@ body {
 .zone-pioche h2 {
     font-size: var(--taille-sous-titre);
     border-bottom: 1px solid var(--case-foncee);
-    padding-bottom: 6px;
+    padding-bottom: 5px;
     margin-bottom: 8px;
     color: var(--case-claire);
     text-align: center;
@@ -89,20 +81,31 @@ body {
     height: 24px;
 }
 
+/* Colonne à gauche de l'échiquier : Pioche en haut, Carte jouée en dessous */
+.colonne-cartes-cote {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 142px;
+}
+
+.zone-pioche,
 .zone-defausse-conteneur {
     background-color: var(--fond-panneau);
     border: 1px solid var(--bordure-echiquier);
     border-radius: 6px;
-    padding: 10px 14px;
+    padding: 10px 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
+    gap: 6px;
 }
 
 .zone-defausse {
-    width: calc(var(--largeur-carte) + 18px);
-    height: calc(var(--hauteur-carte) + 18px);
+    width: calc(var(--largeur-carte) + 14px);
+    height: calc(var(--hauteur-carte) + 14px);
     border: 2px dashed var(--case-claire);
     border-radius: 8px;
     display: flex;
@@ -124,13 +127,13 @@ body {
     padding: 4px;
 }
 
-/* Colonne centrale : annonces, échiquier, mains */
+/* Zone centrale : annonces, échiquier, mains */
 .zone-plateau {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    width: min(94vw, 580px);
+    width: min(72vw, 560px);
 }
 
 .bandeau-infos-jeu {
@@ -138,7 +141,7 @@ body {
     background-color: var(--fond-panneau);
     border: 1px solid var(--bordure-echiquier);
     border-radius: 6px;
-    padding: 10px 14px;
+    padding: 8px 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -156,7 +159,7 @@ body {
 .message-statut {
     font-size: var(--taille-statut);
     font-weight: bold;
-    padding: 5px 14px;
+    padding: 5px 12px;
     border-radius: 4px;
     width: 100%;
 }
@@ -233,7 +236,7 @@ body {
 .zone-mains-joueurs {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 10px;
     width: 100%;
 }
 
@@ -242,7 +245,7 @@ body {
     border: 2px solid var(--bordure-echiquier);
     border-radius: 6px;
     padding: 8px;
-    min-height: 146px;
+    min-height: 142px;
     opacity: 0.7;
     transition: opacity 0.2s, border-color 0.2s;
 }
@@ -301,28 +304,9 @@ body {
     line-height: 1.15;
 }
 
-/* Colonne droite : pioche et contrôles */
-.colonne-droite {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-}
-
-.zone-pioche {
-    background-color: var(--fond-panneau);
-    border: 1px solid var(--bordure-echiquier);
-    border-radius: 6px;
-    padding: 12px 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-}
-
 .carte-pioche {
-    width: calc(var(--largeur-carte) + 12px);
-    height: calc(var(--hauteur-carte) + 16px);
+    width: calc(var(--largeur-carte) + 10px);
+    height: calc(var(--hauteur-carte) + 14px);
     background-color: var(--carte-dos-bleu-clair);
     border: 3px solid var(--carte-bordure);
     border-radius: 8px;
@@ -349,7 +333,13 @@ body {
     font-size: var(--taille-carte-texte);
     color: var(--case-claire);
     text-align: center;
-    max-width: 120px;
+}
+
+.panneau-controles {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding-bottom: 10px;
 }
 
 .bouton-action {
