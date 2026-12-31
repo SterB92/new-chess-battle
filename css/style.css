@@ -1,4 +1,4 @@
-/* Mise en page générale et styles de l'échiquier */
+/* Mise en page générale, échiquier et système de cartes */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -38,14 +38,23 @@ body {
     gap: 20px;
     padding: 16px;
     width: 100%;
-    max-width: 1200px;
+    max-width: 1320px;
+}
+
+/* Colonne gauche : captures et défausse */
+.colonne-gauche {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: min(94vw, 440px);
 }
 
 .panneau-captures {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
-    width: min(94vw, 460px);
+    width: 100%;
 }
 
 .bloc-capture {
@@ -53,11 +62,13 @@ body {
     border: 1px solid var(--bordure-echiquier);
     border-radius: 6px;
     padding: 10px 8px;
-    min-height: 130px;
+    min-height: 120px;
     min-width: 0;
 }
 
-.bloc-capture h2 {
+.bloc-capture h2,
+.zone-defausse-conteneur h2,
+.zone-pioche h2 {
     font-size: var(--taille-sous-titre);
     border-bottom: 1px solid var(--case-foncee);
     padding-bottom: 6px;
@@ -74,16 +85,52 @@ body {
 }
 
 .liste-pieces-prises svg {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
 }
 
+.zone-defausse-conteneur {
+    background-color: var(--fond-panneau);
+    border: 1px solid var(--bordure-echiquier);
+    border-radius: 6px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.zone-defausse {
+    width: calc(var(--largeur-carte) + 18px);
+    height: calc(var(--hauteur-carte) + 18px);
+    border: 2px dashed var(--case-claire);
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.25);
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.zone-defausse.survolee {
+    background-color: var(--surbrillance-selection);
+    border-style: solid;
+}
+
+.indice-defausse {
+    font-size: var(--taille-carte-texte);
+    color: var(--case-claire);
+    text-align: center;
+    padding: 4px;
+}
+
+/* Colonne centrale : annonces, échiquier, mains */
 .zone-plateau {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    width: min(94vw, 620px);
+    width: min(94vw, 580px);
 }
 
 .bandeau-infos-jeu {
@@ -173,17 +220,136 @@ body {
     touch-action: none;
 }
 
-.piece.en-deplacement {
+.piece.en-deplacement,
+.carte-face.en-deplacement {
     position: fixed;
     pointer-events: none;
     z-index: 1000;
     cursor: grabbing;
-    transform: translate(-50%, -50%) scale(1.12);
+    transform: translate(-50%, -50%) scale(1.1);
 }
 
-.panneau-controles {
+/* Mains des joueurs sous le plateau */
+.zone-mains-joueurs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    width: 100%;
+}
+
+.bloc-main {
+    background-color: var(--fond-panneau);
+    border: 2px solid var(--bordure-echiquier);
+    border-radius: 6px;
+    padding: 8px;
+    min-height: 146px;
+    opacity: 0.7;
+    transition: opacity 0.2s, border-color 0.2s;
+}
+
+.bloc-main.actif {
+    opacity: 1;
+    border-color: var(--case-claire);
+}
+
+.bloc-main h3 {
+    font-size: var(--taille-sous-titre);
+    color: var(--case-claire);
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.liste-cartes-main {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--hauteur-carte);
+}
+
+/* Cartes (dos et face) */
+.carte-face {
+    width: var(--largeur-carte);
+    height: var(--hauteur-carte);
+    background-color: var(--carte-face-fond);
+    color: var(--carte-face-texte);
+    border: 2px solid var(--carte-bordure);
+    border-radius: 6px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+    cursor: grab;
+    touch-action: none;
+}
+
+.carte-face.verrouillee {
+    cursor: default;
+}
+
+.carte-numero {
+    font-size: var(--taille-carte-chiffre);
+    font-weight: bold;
+    color: var(--carte-bordure);
+}
+
+.carte-libelle {
+    font-size: var(--taille-carte-texte);
+    line-height: 1.15;
+}
+
+/* Colonne droite : pioche et contrôles */
+.colonne-droite {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.zone-pioche {
+    background-color: var(--fond-panneau);
+    border: 1px solid var(--bordure-echiquier);
+    border-radius: 6px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.carte-pioche {
+    width: calc(var(--largeur-carte) + 12px);
+    height: calc(var(--hauteur-carte) + 16px);
+    background-color: var(--carte-dos-bleu-clair);
+    border: 3px solid var(--carte-bordure);
+    border-radius: 8px;
+    padding: 4px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--carte-bordure), 0 6px 12px rgba(0, 0, 0, 0.45);
     display: flex;
     justify-content: center;
+    align-items: center;
+}
+
+.carte-pioche:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
+}
+
+.carte-pioche svg {
+    width: 100%;
+    height: 100%;
+}
+
+.info-pioche {
+    font-size: var(--taille-carte-texte);
+    color: var(--case-claire);
+    text-align: center;
+    max-width: 120px;
 }
 
 .bouton-action {
