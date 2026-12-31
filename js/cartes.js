@@ -33,6 +33,10 @@ class GestionnaireCartes {
         return this.mains[couleur].length < 5;
     }
 
+    doitPiocher(couleur) {
+        return this.peutPiocher(couleur);
+    }
+
     piocher(couleur) {
         if (!this.peutPiocher(couleur)) return null;
         const carte = this.pioche.pop();
@@ -42,6 +46,7 @@ class GestionnaireCartes {
     }
 
     peutJouerCarte(couleur) {
+        if (this.doitPiocher(couleur)) return false;
         return !this.aJoueCarteCeTour && this.mains[couleur].length > 0;
     }
 

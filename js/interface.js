@@ -81,11 +81,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (cartes.pioche.length === 0) {
             elInfoPioche.textContent = 'Pioche vide';
         } else if (cartes.mains[moteur.tour].length >= 5) {
-            elInfoPioche.textContent = 'Maximum 5 cartes atteint';
+            elInfoPioche.textContent = 'Maximum 5 cartes';
         } else if (cartes.aPiocheCeTour) {
-            elInfoPioche.textContent = 'Carte déjà piochée ce tour';
+            elInfoPioche.textContent = 'Pioche effectuée';
         } else {
-            elInfoPioche.textContent = 'Appuyez pour piocher';
+            elInfoPioche.textContent = 'Pioche obligatoire';
         }
 
         elBlocMainBlanc.classList.toggle('actif', moteur.tour === 'blanc');
@@ -221,6 +221,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const piece = moteur.plateau[l][c];
         if (!piece || piece.couleur !== moteur.tour) return;
 
+        if (cartes.doitPiocher(moteur.tour)) {
+            const nomJoueur = moteur.tour === 'blanc' ? 'Les Blancs doivent' : 'Les Noirs doivent';
+            elJournal.textContent = `${nomJoueur} d'abord piocher une carte !`;
+            return;
+        }
+
         evenement.preventDefault();
         pieceEnMain = pieceDiv;
         caseOrigine = { l, c };
@@ -316,10 +322,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function terminerTourJoueur(resultat) {
         if (!resultat) return;
-        elStatut.textContent = resultat.statutMessage;
+        cartes.nouveauTour();
+        const nomAdversaire = moteur.tour === 'blanc' ? 'Blancs' : 'Noirs';
+        if (!moteur.partieTerminee && !resultat.estAlerte && cartes.doitPiocher(moteur.tour)) {
+            elStatut.textContent = `Tour des ${nomAdversaire} - Piochez obligatoirement une carte`;
+        } else {
+            elStatut.textContent = resultat.statutMessage;
+        }
         elStatut.classList.toggle('alerte', resultat.estAlerte);
         elJournal.textContent = resultat.descriptionAction;
-        cartes.nouveauTour();
         afficherTout();
     }
 
@@ -329,6 +340,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cartePiochee) {
             const nomJoueur = moteur.tour === 'blanc' ? 'Les Blancs' : 'Les Noirs';
             elJournal.textContent = `${nomJoueur} piochent une carte`;
+            if (!moteur.estEnEchec(moteur.plateau, moteur.tour)) {
+                elStatut.textContent = `Tour des ${moteur.tour === 'blanc' ? 'Blancs' : 'Noirs'} - Jouez une carte ou déplacez une pièce`;
+            }
             afficherZoneCartes();
         }
     });
@@ -336,7 +350,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnReinitialiser.addEventListener('click', () => {
         moteur.reinitialiser();
         cartes.reinitialiser();
-        elStatut.textContent = 'Tour des Blancs - Piochez une carte ou déplacez une pièce';
+        elStatut.textContent = 'Tour des Blancs - Piochez obligatoirement une carte';
         elStatut.classList.remove('alerte');
         elJournal.textContent = 'Nouvelle partie commencée';
         afficherTout();
