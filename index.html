@@ -55,6 +55,11 @@
 
                 <div class="conteneur-echiquier">
                     <div id="echiquier" class="echiquier" aria-label="Échiquier"></div>
+                    <!-- Aperçu centré au milieu de l'échiquier pendant l'appui maintenu -->
+                    <div id="apercu-carte" class="apercu-carte cache" aria-live="polite">
+                        <div class="apercu-carte-titre">Action de la carte</div>
+                        <div id="apercu-carte-texte" class="apercu-carte-texte"></div>
+                    </div>
                 </div>
             </div>
 
@@ -78,12 +83,6 @@
             </button>
         </aside>
     </main>
-
-    <!-- Infobulle d'aperçu pendant l'appui maintenu sur une carte -->
-    <div id="apercu-carte" class="apercu-carte cache" aria-live="polite">
-        <div class="apercu-carte-titre">Action de la carte</div>
-        <div id="apercu-carte-texte" class="apercu-carte-texte"></div>
-    </div>
 
     <!-- Fenêtre de choix pour la promotion d'un pion -->
     <div id="modale-promotion" class="modale-promotion cache" role="dialog" aria-modal="true">
