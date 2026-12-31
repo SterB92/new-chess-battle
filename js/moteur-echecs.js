@@ -331,9 +331,11 @@ class MoteurEchecs {
         }
 
         if (cibles.length === 0) {
+            const msgVide = "Aucune pièce adverse supprimable sur le plateau";
             return {
                 pieceSupprimee: null,
-                descriptionAction: "Aucune pièce adverse supprimable sur le plateau",
+                messageCentre: msgVide,
+                descriptionAction: msgVide,
                 estAlerte: this.estEnEchec(this.plateau, couleurJoueur),
                 statutMessage: `Tour des ${couleurJoueur === 'blanc' ? 'Blancs' : 'Noirs'} - Déplacez maintenant une pièce d'échecs`
             };
@@ -352,14 +354,26 @@ class MoteurEchecs {
             this.capturesParNoirs.push(choix.piece);
         }
 
-        const nomPiece = this.nomPieceFrancais(choix.piece.type, adversaire, false);
-        const descriptionAction = `Suppression aléatoire : ${nomPiece} retiré(e) du plateau`;
+        const nomsTypes = {
+            pion: 'pion',
+            tour: 'tour',
+            cavalier: 'cavalier',
+            fou: 'fou',
+            dame: 'dame',
+            roi: 'roi'
+        };
+        const nomType = nomsTypes[choix.piece.type];
+        const couleurAdverseTexte = adversaire === 'blanc' ? 'blanc' : 'noir';
+        const caseCoord = `${String.fromCharCode(97 + choix.c)}${8 - choix.l}`;
+        const messageCentre = `La pièce ${nomType} de couleur ${couleurAdverseTexte} sur la case ${caseCoord} a été enlevée`;
+
         const enEchecJoueur = this.estEnEchec(this.plateau, couleurJoueur);
         const nomJoueurPl = couleurJoueur === 'blanc' ? 'les Blancs' : 'les Noirs';
 
         return {
             pieceSupprimee: choix.piece,
-            descriptionAction,
+            messageCentre,
+            descriptionAction: messageCentre,
             estAlerte: enEchecJoueur,
             statutMessage: enEchecJoueur
                 ? `Échec au roi pour ${nomJoueurPl} !`

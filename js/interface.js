@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const elCompteurBlanc = document.getElementById('compteur-cartes-blanc');
     const elCompteurNoir = document.getElementById('compteur-cartes-noir');
     const elApercuCarte = document.getElementById('apercu-carte');
+    const elApercuCarteTitre = elApercuCarte.querySelector('.apercu-carte-titre');
     const elApercuCarteTexte = document.getElementById('apercu-carte-texte');
 
     let pieceEnMain = null;
@@ -36,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let carteEnMain = null;
     let numeroCarteGlissee = null;
+    let minuteurMessageCentre = null;
 
     elCorpsRegles.innerHTML = ReglesJeu.obtenirHtmlRegles();
 
@@ -159,13 +161,34 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /* Affichage de l'aperçu agrandi pendant l'appui maintenu */
-    function ouvrirApercuCarte(carte) {
-        elApercuCarteTexte.textContent = carte.texteAction;
+    /* Affichage de la fenêtre centrée sur l'échiquier (aperçu ou confirmation d'action) */
+    function annulerMinuteurCentre() {
+        if (minuteurMessageCentre) {
+            clearTimeout(minuteurMessageCentre);
+            minuteurMessageCentre = null;
+        }
+    }
+
+    function afficherFenetreCentre(titre, texte, dureeMs = 0) {
+        annulerMinuteurCentre();
+        elApercuCarteTitre.textContent = titre;
+        elApercuCarteTexte.textContent = texte;
         elApercuCarte.classList.remove('cache');
+
+        if (dureeMs > 0) {
+            minuteurMessageCentre = setTimeout(() => {
+                elApercuCarte.classList.add('cache');
+                minuteurMessageCentre = null;
+            }, dureeMs);
+        }
+    }
+
+    function ouvrirApercuCarte(carte) {
+        afficherFenetreCentre('Action de la carte', carte.texteAction, 0);
     }
 
     function fermerApercuCarte() {
+        annulerMinuteurCentre();
         elApercuCarte.classList.add('cache');
         window.removeEventListener('pointerup', fermerApercuCarte);
         window.removeEventListener('pointercancel', fermerApercuCarte);
@@ -186,8 +209,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 elJournal.textContent = resultat.descriptionAction;
                 elStatut.textContent = resultat.statutMessage;
                 elStatut.classList.toggle('alerte', resultat.estAlerte);
+                afficherTout();
+                afficherFenetreCentre('Action effectuée', resultat.messageCentre, 3500);
             }
-            afficherTout();
             return;
         }
 
@@ -197,6 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
             elStatut.textContent = `Tour des ${nomJoueur} - Déplacez maintenant une pièce d'échecs`;
         }
         afficherZoneCartes();
+        afficherFenetreCentre('Action effectuée', carteJouee.texteAction, 3000);
     }
 
     /* Gestion du glisser-déposer des cartes */
@@ -303,6 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        fermerApercuCarte();
         evenement.preventDefault();
         pieceEnMain = pieceDiv;
         caseOrigine = { l, c };
@@ -424,6 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     btnReinitialiser.addEventListener('click', () => {
+        fermerApercuCarte();
         moteur.reinitialiser();
         cartes.reinitialiser();
         elStatut.textContent = 'Tour des Blancs - Piochez obligatoirement une carte';
