@@ -1,6 +1,6 @@
 # NewChessBattle
 
-Jeu d'échecs web pour deux joueurs humains en local.
+Jeu d'échecs web pour deux joueurs en local.
 
 ## Lancement local avec Python
 1. Ouvrez un terminal dans le dossier du projet.
