@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NewChessBattle - Jeu d'échecs</title>
+    <title>NewChessBattle - Variante Cartes</title>
     <link rel="stylesheet" href="css/variables.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -13,36 +13,63 @@
     </header>
 
     <main class="zone-principale">
-        <!-- Zone des pièces capturées à gauche, côte à côte -->
-        <aside class="panneau-captures" aria-label="Pièces capturées">
-            <div class="bloc-capture">
-                <h2>Prises par les Noirs</h2>
-                <div id="captures-par-noirs" class="liste-pieces-prises"></div>
+        <!-- Colonne gauche : pièces capturées + défausse des cartes jouées -->
+        <aside class="colonne-gauche" aria-label="Captures et défausse">
+            <div class="panneau-captures">
+                <div class="bloc-capture">
+                    <h2>Prises par les Noirs</h2>
+                    <div id="captures-par-noirs" class="liste-pieces-prises"></div>
+                </div>
+                <div class="bloc-capture">
+                    <h2>Prises par les Blancs</h2>
+                    <div id="captures-par-blancs" class="liste-pieces-prises"></div>
+                </div>
             </div>
-            <div class="bloc-capture">
-                <h2>Prises par les Blancs</h2>
-                <div id="captures-par-blancs" class="liste-pieces-prises"></div>
+
+            <div class="zone-defausse-conteneur">
+                <h2>Carte jouée</h2>
+                <div id="zone-defausse" class="zone-defausse" aria-label="Emplacement de carte jouée">
+                    <span class="indice-defausse">Glissez une carte ici</span>
+                </div>
             </div>
         </aside>
 
-        <!-- Zone centrale : description du coup, statut/alerte en dessous, puis échiquier -->
+        <!-- Colonne centrale : annonces, échiquier, mains des joueurs -->
         <section class="zone-plateau">
             <div class="bandeau-infos-jeu">
                 <div id="journal-action" class="journal-action" role="log" aria-live="polite">
                     Début de la partie
                 </div>
                 <div id="message-statut" class="message-statut" role="status">
-                    Tour des Blancs - Maintenez appuyé sur une pièce pour la déplacer
+                    Tour des Blancs - Piochez une carte ou déplacez une pièce
                 </div>
             </div>
 
             <div class="conteneur-echiquier">
                 <div id="echiquier" class="echiquier" aria-label="Échiquier"></div>
             </div>
+
+            <!-- Cartes en main sous le plateau -->
+            <div class="zone-mains-joueurs">
+                <div id="bloc-main-blanc" class="bloc-main actif">
+                    <h3>Main des Blancs (<span id="compteur-cartes-blanc">0</span>/5)</h3>
+                    <div id="main-blanc" class="liste-cartes-main"></div>
+                </div>
+                <div id="bloc-main-noir" class="bloc-main">
+                    <h3>Main des Noirs (<span id="compteur-cartes-noir">0</span>/5)</h3>
+                    <div id="main-noir" class="liste-cartes-main"></div>
+                </div>
+            </div>
         </section>
 
-        <!-- Bouton de nouvelle partie -->
-        <aside class="panneau-controles">
+        <!-- Colonne droite : pioche de 25 cartes + bouton nouvelle partie -->
+        <aside class="colonne-droite">
+            <div class="zone-pioche">
+                <h2>Pioche (<span id="compteur-pioche">25</span>)</h2>
+                <button id="btn-pioche" class="carte-pioche" type="button" aria-label="Piocher une carte"></button>
+                <p id="info-pioche" class="info-pioche">Appuyez pour piocher</p>
+            </div>
+
             <button id="btn-reinitialiser" class="bouton-action" type="button">
                 Nouvelle partie
             </button>
@@ -58,6 +85,7 @@
     </div>
 
     <script src="js/pieces-svg.js"></script>
+    <script src="js/cartes.js"></script>
     <script src="js/moteur-echecs.js"></script>
     <script src="js/interface.js"></script>
 </body>
