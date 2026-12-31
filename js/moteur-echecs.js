@@ -16,6 +16,7 @@ class MoteurEchecs {
         this.capturesParNoirs = [];
         this.partieTerminee = false;
         this.dernierCoup = null;
+        this.coupSupplementaire = false;
     }
 
     creerPlateauInitial() {
@@ -290,30 +291,64 @@ class MoteurEchecs {
         if (colonne === 7) this.droitsRoque[couleur].petit = false;
     }
 
-    evaluerEtatApresAction(couleurActuelle, descriptionAction) {
+    activerRejouerCoup() {
+        this.coupSupplementaire = true;
+    }
+
+    evaluerEtatApresAction(couleurActuelle, descriptionAction, conserveTour = false) {
         const adversaire = couleurActuelle === 'blanc' ? 'noir' : 'blanc';
         const nomJoueurPl = couleurActuelle === 'blanc' ? 'les Blancs' : 'les Noirs';
         const nomAdversairePl = adversaire === 'blanc' ? 'les Blancs' : 'les Noirs';
 
-        const enEchec = this.estEnEchec(this.plateau, adversaire);
-        const peutJouer = this.aUnCoupLegal(adversaire);
-        let statutMessage = `Tour des ${adversaire === 'blanc' ? 'Blancs' : 'Noirs'}`;
-        let estAlerte = false;
+        const enEchecAdversaire = this.estEnEchec(this.plateau, adversaire);
+        const peutJouerAdversaire = this.aUnCoupLegal(adversaire);
 
-        if (enEchec && !peutJouer) {
-            statutMessage = `Échec et mat ! Victoire pour ${nomJoueurPl}`;
-            estAlerte = true;
+        if (enEchecAdversaire && !peutJouerAdversaire) {
             this.partieTerminee = true;
-        } else if (!enEchec && !peutJouer) {
-            statutMessage = `Pat ! Partie nulle`;
-            estAlerte = true;
-            this.partieTerminee = true;
-        } else if (enEchec) {
-            statutMessage = `Échec au roi pour ${nomAdversairePl} !`;
-            estAlerte = true;
+            return {
+                statutMessage: `Échec et mat ! Victoire pour ${nomJoueurPl}`,
+                estAlerte: true,
+                descriptionAction,
+                tourConserve: false
+            };
         }
 
-        return { statutMessage, estAlerte, descriptionAction };
+        if (!conserveTour && !enEchecAdversaire && !peutJouerAdversaire) {
+            this.partieTerminee = true;
+            return {
+                statutMessage: `Pat ! Partie nulle`,
+                estAlerte: true,
+                descriptionAction,
+                tourConserve: false
+            };
+        }
+
+        if (conserveTour) {
+            const enEchecJoueur = this.estEnEchec(this.plateau, couleurActuelle);
+            const peutJouerJoueur = this.aUnCoupLegal(couleurActuelle);
+            if (!peutJouerJoueur) {
+                this.tour = adversaire;
+                return this.evaluerEtatApresAction(couleurActuelle, descriptionAction, false);
+            }
+            const nomJoueurMaj = couleurActuelle === 'blanc' ? 'Blancs' : 'Noirs';
+            return {
+                statutMessage: enEchecJoueur
+                    ? `Échec au roi pour ${nomJoueurPl} ! Jouez votre 2e coup`
+                    : `Second coup pour les ${nomJoueurMaj} - Déplacez une pièce d'échecs`,
+                estAlerte: enEchecJoueur,
+                descriptionAction,
+                tourConserve: true
+            };
+        }
+
+        return {
+            statutMessage: enEchecAdversaire
+                ? `Échec au roi pour ${nomAdversairePl} !`
+                : `Tour des ${adversaire === 'blanc' ? 'Blancs' : 'Noirs'}`,
+            estAlerte: enEchecAdversaire,
+            descriptionAction,
+            tourConserve: false
+        };
     }
 
     supprimerPieceAdverseAleatoire(couleurJoueur) {
@@ -435,8 +470,11 @@ class MoteurEchecs {
         }
 
         this.dernierCoup = { orig: { l: lOrig, c: cOrig }, dest: { l: coup.l, c: cFinal } };
-        this.tour = adversaire;
 
-        return this.evaluerEtatApresAction(couleurActuelle, descriptionAction);
+        const conserveTour = this.coupSupplementaire;
+        this.coupSupplementaire = false;
+        this.tour = conserveTour ? couleurActuelle : adversaire;
+
+        return this.evaluerEtatApresAction(couleurActuelle, descriptionAction, conserveTour);
     }
 }

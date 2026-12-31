@@ -215,6 +215,18 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        if (carteJouee.action === 'rejouerCoup') {
+            moteur.activerRejouerCoup();
+            elJournal.textContent = carteJouee.texteAction;
+            if (!moteur.estEnEchec(moteur.plateau, moteur.tour)) {
+                const nomJoueur = moteur.tour === 'blanc' ? 'Blancs' : 'Noirs';
+                elStatut.textContent = `Tour des ${nomJoueur} - Jouez votre 1er coup (vous pourrez rejouer)`;
+            }
+            afficherZoneCartes();
+            afficherFenetreCentre('Action de la carte', carteJouee.texteAction, 3000);
+            return;
+        }
+
         elJournal.textContent = carteJouee.texteAction;
         if (!moteur.estEnEchec(moteur.plateau, moteur.tour)) {
             const nomJoueur = moteur.tour === 'blanc' ? 'Blancs' : 'Noirs';
@@ -424,6 +436,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function terminerTourJoueur(resultat) {
         if (!resultat) return;
+        if (resultat.tourConserve) {
+            elStatut.textContent = resultat.statutMessage;
+            elStatut.classList.toggle('alerte', resultat.estAlerte);
+            elJournal.textContent = resultat.descriptionAction;
+            afficherTout();
+            return;
+        }
+
         cartes.nouveauTour();
         const nomAdversaire = moteur.tour === 'blanc' ? 'Blancs' : 'Noirs';
         if (!moteur.partieTerminee && !resultat.estAlerte && cartes.doitPiocher(moteur.tour)) {

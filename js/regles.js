@@ -4,7 +4,7 @@ const ReglesJeu = (() => {
         {
             titre: "1. Principe général et manipulation",
             points: [
-                "NewChessBattle se joue à deux joueurs humains sur le même écran, sans horloge.",
+                "NewChessBattle se joue à deux joueurs sur le même écran, sans horloge.",
                 "Les Blancs commencent la partie.",
                 "Pour déplacer une pièce d'échecs : maintenez appuyé sur votre pièce, faites-la glisser jusqu'à la case souhaitée puis relâchez.",
                 "Les pièces capturées s'affichent automatiquement dans les deux blocs en haut de l'écran et chaque coup est décrit au-dessus de l'échiquier."
@@ -31,7 +31,8 @@ const ReglesJeu = (() => {
                 "Lire une carte : maintenez appuyé sur n'importe quelle carte pour afficher son action en grand au centre de l'échiquier.",
                 "Quand jouer une carte : vous devez obligatoirement posséder 5 cartes en main pour avoir le droit d'en jouer une.",
                 "Comment jouer une carte : avant de déplacer votre pièce d'échecs, glissez l'une de vos 5 cartes vers l'emplacement « Carte jouée » à gauche de l'échiquier. Vous ne piochez pas après avoir joué une carte : vous déplacez directement votre pièce, et vous piocherez au tour suivant pour compléter votre main.",
-                "Cartes Croix rouge (Suppression) : lorsque vous jouez l'une de ces cartes, une pièce adverse présente sur l'échiquier (hors Roi) est choisie au hasard, retirée immédiatement du plateau et ajoutée à vos pièces capturées avant que vous ne jouiez votre coup."
+                "Cartes Croix rouge (Suppression) : lorsque vous jouez l'une de ces cartes, une pièce adverse présente sur l'échiquier (hors Roi) est choisie au hasard, retirée immédiatement du plateau et ajoutée à vos pièces capturées avant que vous ne jouiez votre coup.",
+                "Cartes Flèche bleue circulaire (Rejouer) : lorsque vous jouez l'une de ces cartes, vous pouvez jouer deux coups consécutifs durant votre tour (sauf si votre premier coup met l'adversaire échec et mat)."
             ]
         }
     ];
