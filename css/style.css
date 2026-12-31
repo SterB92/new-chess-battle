@@ -21,13 +21,38 @@ body {
     width: 100%;
     padding: 10px 20px;
     background-color: var(--fond-panneau);
-    text-align: center;
     border-bottom: 2px solid var(--bordure-echiquier);
+}
+
+.conteneur-entete {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
 }
 
 .titre-jeu {
     font-size: var(--taille-titre);
     letter-spacing: 1px;
+    text-align: center;
+}
+
+.bouton-regles {
+    position: absolute;
+    right: 0;
+    background-color: var(--case-foncee);
+    color: var(--texte-clair);
+    border: 2px solid var(--case-claire);
+    padding: 6px 14px;
+    font-size: var(--taille-sous-titre);
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.bouton-regles:hover {
+    background-color: var(--bordure-echiquier);
 }
 
 .zone-principale {
@@ -432,11 +457,12 @@ body {
 .modale-promotion {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.7);
+    background-color: rgba(0, 0, 0, 0.72);
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 2000;
+    padding: 16px;
 }
 
 .modale-promotion.cache {
@@ -465,4 +491,66 @@ body {
     width: 64px;
     height: 64px;
     cursor: pointer;
+}
+
+/* Fenêtre des règles du jeu */
+.contenu-modale-regles {
+    background-color: var(--fond-vert-fonce);
+    border: 2px solid var(--case-claire);
+    border-radius: 8px;
+    width: min(94vw, 640px);
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+}
+
+.entete-modale-regles {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--case-foncee);
+}
+
+.entete-modale-regles h2 {
+    font-size: var(--taille-statut);
+    color: var(--case-claire);
+}
+
+.bouton-fermer-regles {
+    background-color: var(--case-foncee);
+    color: var(--texte-clair);
+    border: 1px solid var(--case-claire);
+    border-radius: 4px;
+    padding: 5px 12px;
+    font-size: var(--taille-sous-titre);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.corps-regles {
+    padding: 16px 20px;
+    overflow-y: auto;
+    text-align: left;
+    line-height: 1.45;
+    font-size: var(--taille-sous-titre);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.corps-regles h3 {
+    color: var(--case-claire);
+    font-size: var(--taille-statut);
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--case-foncee);
+    padding-bottom: 3px;
+}
+
+.corps-regles ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
