@@ -9,7 +9,12 @@
 </head>
 <body>
     <header class="bandeau-annonce">
-        <h1 class="titre-jeu">NewChessBattle</h1>
+        <div class="conteneur-entete">
+            <h1 class="titre-jeu">NewChessBattle</h1>
+            <button id="btn-regles" class="bouton-regles" type="button">
+                Règles
+            </button>
+        </div>
     </header>
 
     <main class="zone-principale">
@@ -84,6 +89,17 @@
         </aside>
     </main>
 
+    <!-- Fenêtre centrée des règles du jeu -->
+    <div id="modale-regles" class="modale-promotion cache" role="dialog" aria-modal="true" aria-labelledby="titre-modale-regles">
+        <div class="contenu-modale-regles">
+            <div class="entete-modale-regles">
+                <h2 id="titre-modale-regles">Règles de NewChessBattle</h2>
+                <button id="btn-fermer-regles" class="bouton-fermer-regles" type="button" aria-label="Fermer les règles">Fermer</button>
+            </div>
+            <div id="corps-regles" class="corps-regles"></div>
+        </div>
+    </div>
+
     <!-- Fenêtre de choix pour la promotion d'un pion -->
     <div id="modale-promotion" class="modale-promotion cache" role="dialog" aria-modal="true">
         <div class="contenu-modale">
@@ -93,6 +109,7 @@
     </div>
 
     <script src="js/pieces-svg.js"></script>
+    <script src="js/regles.js"></script>
     <script src="js/cartes.js"></script>
     <script src="js/moteur-echecs.js"></script>
     <script src="js/interface.js"></script>
