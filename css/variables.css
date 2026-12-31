@@ -37,9 +37,13 @@
     --taille-sous-titre: 0.95rem;
     --taille-carte-chiffre: 1.45rem;
     --taille-carte-texte: 0.75rem;
+    --taille-apercu-titre: 1.25rem;
+    --taille-apercu-texte: 1.1rem;
 
     /* Dimensions */
     --taille-echiquier: min(68vw, 62vh, 560px);
     --largeur-carte: 76px;
     --hauteur-carte: 108px;
+    --largeur-carte-main: 48px;
+    --hauteur-carte-main: 70px;
 }
