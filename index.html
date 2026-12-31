@@ -25,35 +25,37 @@
             </div>
         </aside>
 
-        <!-- Colonne gauche : pioche au-dessus, carte jouée juste en dessous -->
-        <aside class="colonne-cartes-cote" aria-label="Pioche et carte jouée">
-            <div class="zone-pioche">
-                <h2>Pioche (<span id="compteur-pioche">25</span>)</h2>
-                <button id="btn-pioche" class="carte-pioche" type="button" aria-label="Piocher une carte"></button>
-                <p id="info-pioche" class="info-pioche">Appuyez pour piocher</p>
-            </div>
-
-            <div class="zone-defausse-conteneur">
-                <h2>Carte jouée</h2>
-                <div id="zone-defausse" class="zone-defausse" aria-label="Emplacement de carte jouée">
-                    <span class="indice-defausse">Glissez une carte ici</span>
-                </div>
-            </div>
-        </aside>
-
-        <!-- Centre : annonces, échiquier, mains des joueurs -->
+        <!-- Zone centrale : infos au-dessus, puis ligne [cartes à gauche + échiquier] centrée -->
         <section class="zone-plateau">
             <div class="bandeau-infos-jeu">
                 <div id="journal-action" class="journal-action" role="log" aria-live="polite">
                     Début de la partie
                 </div>
                 <div id="message-statut" class="message-statut" role="status">
-                    Tour des Blancs - Piochez une carte ou déplacez une pièce
+                    Tour des Blancs - Piochez obligatoirement une carte
                 </div>
             </div>
 
-            <div class="conteneur-echiquier">
-                <div id="echiquier" class="echiquier" aria-label="Échiquier"></div>
+            <div class="rangee-jeu-centree">
+                <!-- Colonne gauche centrée verticalement avec l'échiquier -->
+                <aside class="colonne-cartes-cote" aria-label="Pioche et carte jouée">
+                    <div class="zone-pioche">
+                        <h2>Pioche (<span id="compteur-pioche">25</span>)</h2>
+                        <button id="btn-pioche" class="carte-pioche" type="button" aria-label="Piocher une carte"></button>
+                        <p id="info-pioche" class="info-pioche">Appuyez pour piocher</p>
+                    </div>
+
+                    <div class="zone-defausse-conteneur">
+                        <h2>Carte jouée</h2>
+                        <div id="zone-defausse" class="zone-defausse" aria-label="Emplacement de carte jouée">
+                            <span class="indice-defausse">Glissez une carte ici</span>
+                        </div>
+                    </div>
+                </aside>
+
+                <div class="conteneur-echiquier">
+                    <div id="echiquier" class="echiquier" aria-label="Échiquier"></div>
+                </div>
             </div>
 
             <!-- Cartes en main sous le plateau -->
@@ -69,7 +71,7 @@
             </div>
         </section>
 
-        <!-- Bas / droite : bouton nouvelle partie -->
+        <!-- Bas : bouton nouvelle partie -->
         <aside class="panneau-controles">
             <button id="btn-reinitialiser" class="bouton-action" type="button">
                 Nouvelle partie
