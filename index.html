@@ -13,9 +13,6 @@
         <div id="message-statut" class="message-statut" role="status">
             Tour des Blancs - Maintenez appuyé sur une pièce pour la déplacer
         </div>
-        <div id="journal-action" class="journal-action">
-            Début de la partie
-        </div>
     </header>
 
     <main class="zone-principale">
@@ -31,9 +28,14 @@
             </div>
         </aside>
 
-        <!-- Plateau d'échecs -->
-        <section class="conteneur-echiquier">
-            <div id="echiquier" class="echiquier" aria-label="Échiquier"></div>
+        <!-- Plateau d'échecs avec journal juste au-dessus -->
+        <section class="zone-plateau">
+            <div id="journal-action" class="journal-action" role="log" aria-live="polite">
+                Début de la partie
+            </div>
+            <div class="conteneur-echiquier">
+                <div id="echiquier" class="echiquier" aria-label="Échiquier"></div>
+            </div>
         </section>
 
         <!-- Bouton de nouvelle partie -->
