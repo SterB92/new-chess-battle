@@ -1,0 +1,34 @@
+/* Variables de couleurs et tailles de polices pour NewChessBattle */
+:root {
+    /* Fond dégradé vert */
+    --fond-vert-clair: #2d5a3c;
+    --fond-vert-fonce: #142b1c;
+
+    /* Couleurs de l'échiquier */
+    --case-claire: #d2b48c;
+    --case-foncee: #6f4e37;
+    --bordure-echiquier: #3e2723;
+
+    /* Couleurs des pièces */
+    --piece-ecru: #f5f0e1;
+    --piece-ecru-contour: #3b2f2f;
+    --piece-marron: #3e2315;
+    --piece-marron-contour: #1a0d06;
+
+    /* Surbrillance et alertes */
+    --surbrillance-selection: rgba(255, 235, 59, 0.45);
+    --surbrillance-dernier-coup: rgba(144, 238, 144, 0.35);
+    --alerte-echec: #c62828;
+    --texte-clair: #f8f5f0;
+    --fond-panneau: rgba(20, 43, 28, 0.75);
+
+    /* Tailles de polices */
+    --police-principale: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --taille-titre: 1.5rem;
+    --taille-statut: 1.15rem;
+    --taille-journal: 1rem;
+    --taille-sous-titre: 0.95rem;
+
+    /* Dimensions */
+    --taille-echiquier: min(72vw, 72vh, 600px);
+}

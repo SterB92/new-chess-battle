@@ -1,0 +1,217 @@
+/* Mise en page générale et styles de l'échiquier */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    font-family: var(--police-principale);
+    background: radial-gradient(circle at center, var(--fond-vert-clair), var(--fond-vert-fonce));
+    color: var(--texte-clair);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.bandeau-annonce {
+    width: 100%;
+    padding: 12px 20px;
+    background-color: var(--fond-panneau);
+    text-align: center;
+    border-bottom: 2px solid var(--bordure-echiquier);
+}
+
+.titre-jeu {
+    font-size: var(--taille-titre);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.message-statut {
+    font-size: var(--taille-statut);
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.message-statut.alerte {
+    background-color: var(--alerte-echec);
+}
+
+.journal-action {
+    font-size: var(--taille-journal);
+    color: var(--case-claire);
+    margin-top: 4px;
+    min-height: 1.4em;
+}
+
+.zone-principale {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 20px;
+    width: 100%;
+    max-width: 1100px;
+}
+
+.panneau-captures {
+    width: 190px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.bloc-capture {
+    background-color: var(--fond-panneau);
+    border: 1px solid var(--bordure-echiquier);
+    border-radius: 6px;
+    padding: 10px;
+    min-height: 140px;
+}
+
+.bloc-capture h2 {
+    font-size: var(--taille-sous-titre);
+    border-bottom: 1px solid var(--case-foncee);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    color: var(--case-claire);
+}
+
+.liste-pieces-prises {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.liste-pieces-prises svg {
+    width: 28px;
+    height: 28px;
+}
+
+.conteneur-echiquier {
+    padding: 10px;
+    background-color: var(--bordure-echiquier);
+    border-radius: 6px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+.echiquier {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    width: var(--taille-echiquier);
+    height: var(--taille-echiquier);
+}
+
+.case {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.case-claire {
+    background-color: var(--case-claire);
+}
+
+.case-foncee {
+    background-color: var(--case-foncee);
+}
+
+.case.selectionnee::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--surbrillance-selection);
+    pointer-events: none;
+}
+
+.case.dernier-coup::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--surbrillance-dernier-coup);
+    pointer-events: none;
+}
+
+.piece {
+    width: 82%;
+    height: 82%;
+    cursor: grab;
+    z-index: 2;
+    touch-action: none;
+}
+
+.piece.en-deplacement {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1000;
+    cursor: grabbing;
+    transform: translate(-50%, -50%) scale(1.12);
+}
+
+.panneau-controles {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.bouton-action {
+    background-color: var(--case-foncee);
+    color: var(--texte-clair);
+    border: 2px solid var(--case-claire);
+    padding: 10px 18px;
+    font-size: var(--taille-journal);
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.bouton-action:hover {
+    background-color: var(--bordure-echiquier);
+}
+
+.modale-promotion {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modale-promotion.cache {
+    display: none;
+}
+
+.contenu-modale {
+    background-color: var(--fond-vert-fonce);
+    border: 2px solid var(--case-claire);
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.choix-promotion {
+    display: flex;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.choix-promotion button {
+    background-color: var(--case-claire);
+    border: 2px solid var(--bordure-echiquier);
+    border-radius: 6px;
+    padding: 8px;
+    width: 64px;
+    height: 64px;
+    cursor: pointer;
+}
