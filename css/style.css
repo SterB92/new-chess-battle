@@ -19,7 +19,7 @@ body {
 
 .bandeau-annonce {
     width: 100%;
-    padding: 12px 20px;
+    padding: 10px 20px;
     background-color: var(--fond-panneau);
     text-align: center;
     border-bottom: 2px solid var(--bordure-echiquier);
@@ -28,19 +28,6 @@ body {
 .titre-jeu {
     font-size: var(--taille-titre);
     letter-spacing: 1px;
-    margin-bottom: 4px;
-}
-
-.message-statut {
-    font-size: var(--taille-statut);
-    font-weight: bold;
-    padding: 4px 12px;
-    border-radius: 4px;
-    display: inline-block;
-}
-
-.message-statut.alerte {
-    background-color: var(--alerte-echec);
 }
 
 .zone-principale {
@@ -48,25 +35,26 @@ body {
     flex-wrap: wrap;
     justify-content: center;
     align-items: flex-start;
-    gap: 24px;
-    padding: 20px;
+    gap: 20px;
+    padding: 16px;
     width: 100%;
-    max-width: 1100px;
+    max-width: 1200px;
 }
 
 .panneau-captures {
-    width: 190px;
     display: flex;
-    flex-direction: column;
-    gap: 16px;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
 }
 
 .bloc-capture {
+    width: 155px;
     background-color: var(--fond-panneau);
     border: 1px solid var(--bordure-echiquier);
     border-radius: 6px;
     padding: 10px;
-    min-height: 140px;
+    min-height: 130px;
 }
 
 .bloc-capture h2 {
@@ -75,6 +63,7 @@ body {
     padding-bottom: 6px;
     margin-bottom: 8px;
     color: var(--case-claire);
+    text-align: center;
 }
 
 .liste-pieces-prises {
@@ -84,8 +73,8 @@ body {
 }
 
 .liste-pieces-prises svg {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
 }
 
 .zone-plateau {
@@ -93,19 +82,40 @@ body {
     flex-direction: column;
     align-items: center;
     gap: 10px;
+    width: min(92vw, 620px);
 }
 
-.journal-action {
+.bandeau-infos-jeu {
     width: 100%;
     background-color: var(--fond-panneau);
     border: 1px solid var(--bordure-echiquier);
     border-radius: 6px;
-    padding: 8px 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
     text-align: center;
+}
+
+.journal-action {
     font-size: var(--taille-journal);
     font-weight: bold;
     color: var(--case-claire);
-    min-height: 1.6em;
+    min-height: 1.4em;
+}
+
+.message-statut {
+    font-size: var(--taille-statut);
+    font-weight: bold;
+    padding: 5px 14px;
+    border-radius: 4px;
+    width: 100%;
+}
+
+.message-statut.alerte {
+    background-color: var(--alerte-echec);
+    color: var(--texte-clair);
 }
 
 .conteneur-echiquier {
@@ -172,7 +182,6 @@ body {
 
 .panneau-controles {
     display: flex;
-    flex-direction: column;
     justify-content: center;
 }
 
