@@ -20,11 +20,11 @@
     <main class="zone-principale">
         <!-- Haut : pièces capturées côte à côte -->
         <aside class="panneau-captures" aria-label="Pièces capturées">
-            <div class="bloc-capture">
+            <div class="bloc-capture bloc-capture-noirs">
                 <h2>Prises par les Noirs</h2>
                 <div id="captures-par-noirs" class="liste-pieces-prises"></div>
             </div>
-            <div class="bloc-capture">
+            <div class="bloc-capture bloc-capture-blancs">
                 <h2>Prises par les Blancs</h2>
                 <div id="captures-par-blancs" class="liste-pieces-prises"></div>
             </div>
@@ -70,11 +70,11 @@
 
             <!-- Cartes en main sous le plateau -->
             <div class="zone-mains-joueurs">
-                <div id="bloc-main-blanc" class="bloc-main actif">
+                <div id="bloc-main-blanc" class="bloc-main bloc-main-blanc actif">
                     <h3>Main des Blancs (<span id="compteur-cartes-blanc">0</span>/5)</h3>
                     <div id="main-blanc" class="liste-cartes-main"></div>
                 </div>
-                <div id="bloc-main-noir" class="bloc-main">
+                <div id="bloc-main-noir" class="bloc-main bloc-main-noir">
                     <h3>Main des Noirs (<span id="compteur-cartes-noir">0</span>/5)</h3>
                     <div id="main-noir" class="liste-cartes-main"></div>
                 </div>
