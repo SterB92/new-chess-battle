@@ -42,19 +42,19 @@ body {
 }
 
 .panneau-captures {
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
+    width: min(92vw, 340px);
 }
 
 .bloc-capture {
-    width: 155px;
     background-color: var(--fond-panneau);
     border: 1px solid var(--bordure-echiquier);
     border-radius: 6px;
     padding: 10px;
     min-height: 130px;
+    min-width: 0;
 }
 
 .bloc-capture h2 {
