@@ -10,13 +10,10 @@
 <body>
     <header class="bandeau-annonce">
         <h1 class="titre-jeu">NewChessBattle</h1>
-        <div id="message-statut" class="message-statut" role="status">
-            Tour des Blancs - Maintenez appuyé sur une pièce pour la déplacer
-        </div>
     </header>
 
     <main class="zone-principale">
-        <!-- Zone des pièces capturées à gauche -->
+        <!-- Zone des pièces capturées à gauche, côte à côte -->
         <aside class="panneau-captures" aria-label="Pièces capturées">
             <div class="bloc-capture">
                 <h2>Prises par les Noirs</h2>
@@ -28,11 +25,17 @@
             </div>
         </aside>
 
-        <!-- Plateau d'échecs avec journal juste au-dessus -->
+        <!-- Zone centrale : description du coup, statut/alerte en dessous, puis échiquier -->
         <section class="zone-plateau">
-            <div id="journal-action" class="journal-action" role="log" aria-live="polite">
-                Début de la partie
+            <div class="bandeau-infos-jeu">
+                <div id="journal-action" class="journal-action" role="log" aria-live="polite">
+                    Début de la partie
+                </div>
+                <div id="message-statut" class="message-statut" role="status">
+                    Tour des Blancs - Maintenez appuyé sur une pièce pour la déplacer
+                </div>
             </div>
+
             <div class="conteneur-echiquier">
                 <div id="echiquier" class="echiquier" aria-label="Échiquier"></div>
             </div>
