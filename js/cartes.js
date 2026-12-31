@@ -47,8 +47,7 @@ class GestionnaireCartes {
 
     peutJouerCarte(couleur) {
         if (this.aJoueCarteCeTour) return false;
-        if (this.mains[couleur].length === 0) return false;
-        return this.mains[couleur].length === 5 || this.aPiocheCeTour || this.pioche.length === 0;
+        return this.mains[couleur].length === 5;
     }
 
     jouerCarte(couleur, numeroCarte) {
