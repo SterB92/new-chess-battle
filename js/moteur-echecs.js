@@ -1,4 +1,4 @@
-/* Règles officielles des échecs, validation des coups et annonces en français */
+/* Règles officielles des échecs, effets des cartes et annonces en français */
 class MoteurEchecs {
     constructor() {
         this.reinitialiser();
@@ -83,18 +83,18 @@ class MoteurEchecs {
             }
         }
 
-        const axes = [
+        const axesGlissants = [
             { dirs: [[-1, 0], [1, 0], [0, -1], [0, 1]], types: ['tour', 'dame'] },
             { dirs: [[-1, -1], [-1, 1], [1, -1], [1, 1]], types: ['fou', 'dame'] }
         ];
-        for (const { dirs, types } of axes) {
-            for (const [dl, dc] of dirs) {
+        for (const groupe of axesGlissants) {
+            for (const [dl, dc] of groupe.dirs) {
                 let l = lCible + dl;
                 let c = cCible + dc;
                 while (this.estDansPlateau(l, c)) {
                     const p = plateau[l][c];
                     if (p) {
-                        if (p.couleur === parCouleur && types.includes(p.type)) return true;
+                        if (p.couleur === parCouleur && groupe.types.includes(p.type)) return true;
                         break;
                     }
                     l += dl;
@@ -170,24 +170,22 @@ class MoteurEchecs {
             }
             const ligneRoi = couleur === 'blanc' ? 7 : 0;
             if (l === ligneRoi && c === 4 && !this.estEnEchec(plateau, couleur)) {
-                const tourDroite = plateau[ligneRoi][7];
-                if (this.droitsRoque[couleur].petit &&
-                    tourDroite && tourDroite.type === 'tour' && tourDroite.couleur === couleur &&
-                    !plateau[ligneRoi][5] && !plateau[ligneRoi][6]) {
+                if (this.droitsRoque[couleur].petit && !plateau[ligneRoi][5] && !plateau[ligneRoi][6]) {
                     if (!this.estCaseAttaquee(plateau, ligneRoi, 5, adversaire) &&
                         !this.estCaseAttaquee(plateau, ligneRoi, 6, adversaire)) {
                         coups.push({ l: ligneRoi, c: 6, special: 'petit-roque' });
-                        coups.push({ l: ligneRoi, c: 7, special: 'petit-roque' });
+                        if (plateau[ligneRoi][7] && plateau[ligneRoi][7].type === 'tour' && plateau[ligneRoi][7].couleur === couleur) {
+                            coups.push({ l: ligneRoi, c: 7, special: 'petit-roque', destRoiC: 6 });
+                        }
                     }
                 }
-                const tourGauche = plateau[ligneRoi][0];
-                if (this.droitsRoque[couleur].grand &&
-                    tourGauche && tourGauche.type === 'tour' && tourGauche.couleur === couleur &&
-                    !plateau[ligneRoi][3] && !plateau[ligneRoi][2] && !plateau[ligneRoi][1]) {
+                if (this.droitsRoque[couleur].grand && !plateau[ligneRoi][3] && !plateau[ligneRoi][2] && !plateau[ligneRoi][1]) {
                     if (!this.estCaseAttaquee(plateau, ligneRoi, 3, adversaire) &&
                         !this.estCaseAttaquee(plateau, ligneRoi, 2, adversaire)) {
                         coups.push({ l: ligneRoi, c: 2, special: 'grand-roque' });
-                        coups.push({ l: ligneRoi, c: 0, special: 'grand-roque' });
+                        if (plateau[ligneRoi][0] && plateau[ligneRoi][0].type === 'tour' && plateau[ligneRoi][0].couleur === couleur) {
+                            coups.push({ l: ligneRoi, c: 0, special: 'grand-roque', destRoiC: 2 });
+                        }
                     }
                 }
             }
@@ -211,36 +209,36 @@ class MoteurEchecs {
         return coups;
     }
 
-    appliquerMouvementSurGrille(grille, lOrig, cOrig, coup, typePromotion = null) {
+    appliquerMouvementSurGrille(grille, lOrig, cOrig, coup) {
         const piece = grille[lOrig][cOrig];
-        let pieceCapturee = null;
-        let colFinale = coup.c;
-
-        grille[lOrig][cOrig] = null;
+        let capture = grille[coup.l][coup.c];
 
         if (coup.special === 'en-passant') {
-            pieceCapturee = grille[lOrig][coup.c];
+            capture = grille[lOrig][coup.c];
             grille[lOrig][coup.c] = null;
-            grille[coup.l][coup.c] = piece;
-        } else if (coup.special === 'petit-roque') {
-            colFinale = 6;
-            grille[coup.l][6] = piece;
-            grille[coup.l][5] = grille[coup.l][7];
-            grille[coup.l][7] = null;
-        } else if (coup.special === 'grand-roque') {
-            colFinale = 2;
-            grille[coup.l][2] = piece;
-            grille[coup.l][3] = grille[coup.l][0];
-            grille[coup.l][0] = null;
-        } else {
-            pieceCapturee = grille[coup.l][coup.c];
-            grille[coup.l][coup.c] = piece;
-            if (coup.special === 'promotion' && typePromotion) {
-                piece.type = typePromotion;
-            }
         }
 
-        return { pieceCapturee, colFinale };
+        if (coup.special === 'petit-roque') {
+            const tour = grille[coup.l][7];
+            grille[lOrig][cOrig] = null;
+            grille[coup.l][7] = null;
+            grille[coup.l][6] = piece;
+            grille[coup.l][5] = tour;
+            return { capture: null, cFinal: 6 };
+        }
+
+        if (coup.special === 'grand-roque') {
+            const tour = grille[coup.l][0];
+            grille[lOrig][cOrig] = null;
+            grille[coup.l][0] = null;
+            grille[coup.l][2] = piece;
+            grille[coup.l][3] = tour;
+            return { capture: null, cFinal: 2 };
+        }
+
+        grille[coup.l][coup.c] = piece;
+        grille[lOrig][cOrig] = null;
+        return { capture, cFinal: coup.c };
     }
 
     obtenirCoupsLegaux(l, c) {
@@ -285,75 +283,18 @@ class MoteurEchecs {
         return avecMajuscule ? texte.charAt(0).toUpperCase() + texte.slice(1) : texte;
     }
 
-    executerCoup(lOrig, cOrig, lDest, cDest, typePromotion = 'dame') {
-        if (this.partieTerminee) return null;
-        const legaux = this.obtenirCoupsLegaux(lOrig, cOrig);
-        const coup = legaux.find(cp => cp.l === lDest && cp.c === cDest);
-        if (!coup) return null;
+    retirerDroitsRoqueTour(couleur, ligne, colonne) {
+        const ligneBase = couleur === 'blanc' ? 7 : 0;
+        if (ligne !== ligneBase) return;
+        if (colonne === 0) this.droitsRoque[couleur].grand = false;
+        if (colonne === 7) this.droitsRoque[couleur].petit = false;
+    }
 
-        const piece = this.plateau[lOrig][cOrig];
-        const typeInitial = piece.type;
-        const couleurActuelle = this.tour;
+    evaluerEtatApresAction(couleurActuelle, descriptionAction) {
         const adversaire = couleurActuelle === 'blanc' ? 'noir' : 'blanc';
         const nomJoueurPl = couleurActuelle === 'blanc' ? 'les Blancs' : 'les Noirs';
         const nomAdversairePl = adversaire === 'blanc' ? 'les Blancs' : 'les Noirs';
 
-        const { pieceCapturee, colFinale } = this.appliquerMouvementSurGrille(
-            this.plateau,
-            lOrig,
-            cOrig,
-            coup,
-            typePromotion
-        );
-
-        let descriptionAction = '';
-        if (pieceCapturee) {
-            if (couleurActuelle === 'blanc') {
-                this.capturesParBlancs.push(pieceCapturee);
-            } else {
-                this.capturesParNoirs.push(pieceCapturee);
-            }
-            descriptionAction = `${this.nomPieceFrancais(typeInitial, couleurActuelle, true)} prend ${this.nomPieceFrancais(pieceCapturee.type, adversaire)}`;
-        } else if (coup.special === 'petit-roque') {
-            descriptionAction = `Petit roque effectué par ${nomJoueurPl}`;
-        } else if (coup.special === 'grand-roque') {
-            descriptionAction = `Grand roque effectué par ${nomJoueurPl}`;
-        } else {
-            const coord = `${String.fromCharCode(97 + cDest)}${8 - lDest}`;
-            descriptionAction = `${this.nomPieceFrancais(typeInitial, couleurActuelle, true)} se déplace en ${coord}`;
-        }
-
-        if (coup.special === 'promotion') {
-            descriptionAction += ` et se promeut en ${this.nomPieceFrancais(typePromotion, couleurActuelle)}`;
-        }
-
-        // Mise à jour des droits au roque
-        if (typeInitial === 'roi') {
-            this.droitsRoque[couleurActuelle].petit = false;
-            this.droitsRoque[couleurActuelle].grand = false;
-        }
-        if (typeInitial === 'tour') {
-            if (cOrig === 0) this.droitsRoque[couleurActuelle].grand = false;
-            if (cOrig === 7) this.droitsRoque[couleurActuelle].petit = false;
-        }
-        if (pieceCapturee && pieceCapturee.type === 'tour') {
-            const ligneAdv = adversaire === 'blanc' ? 7 : 0;
-            if (lDest === ligneAdv && cDest === 0) this.droitsRoque[adversaire].grand = false;
-            if (lDest === ligneAdv && cDest === 7) this.droitsRoque[adversaire].petit = false;
-        }
-
-        // Mise à jour prise en passant
-        if (coup.special === 'double-pas') {
-            const dir = couleurActuelle === 'blanc' ? -1 : 1;
-            this.cibleEnPassant = { l: lOrig + dir, c: cOrig };
-        } else {
-            this.cibleEnPassant = null;
-        }
-
-        this.dernierCoup = { orig: { l: lOrig, c: cOrig }, dest: { l: lDest, c: colFinale } };
-        this.tour = adversaire;
-
-        // Vérification échec, mat et pat
         const enEchec = this.estEnEchec(this.plateau, adversaire);
         const peutJouer = this.aUnCoupLegal(adversaire);
         let statutMessage = `Tour des ${adversaire === 'blanc' ? 'Blancs' : 'Noirs'}`;
@@ -373,5 +314,115 @@ class MoteurEchecs {
         }
 
         return { statutMessage, estAlerte, descriptionAction };
+    }
+
+    supprimerPieceAdverseAleatoire(couleurJoueur) {
+        if (this.partieTerminee) return null;
+        const adversaire = couleurJoueur === 'blanc' ? 'noir' : 'blanc';
+        const cibles = [];
+
+        for (let l = 0; l < 8; l++) {
+            for (let c = 0; c < 8; c++) {
+                const p = this.plateau[l][c];
+                if (p && p.couleur === adversaire && p.type !== 'roi') {
+                    cibles.push({ l, c, piece: p });
+                }
+            }
+        }
+
+        if (cibles.length === 0) {
+            return {
+                pieceSupprimee: null,
+                descriptionAction: "Aucune pièce adverse supprimable sur le plateau",
+                estAlerte: this.estEnEchec(this.plateau, couleurJoueur),
+                statutMessage: `Tour des ${couleurJoueur === 'blanc' ? 'Blancs' : 'Noirs'} - Déplacez maintenant une pièce d'échecs`
+            };
+        }
+
+        const choix = cibles[Math.floor(Math.random() * cibles.length)];
+        this.plateau[choix.l][choix.c] = null;
+
+        if (choix.piece.type === 'tour') {
+            this.retirerDroitsRoqueTour(adversaire, choix.l, choix.c);
+        }
+
+        if (couleurJoueur === 'blanc') {
+            this.capturesParBlancs.push(choix.piece);
+        } else {
+            this.capturesParNoirs.push(choix.piece);
+        }
+
+        const nomPiece = this.nomPieceFrancais(choix.piece.type, adversaire, false);
+        const descriptionAction = `Suppression aléatoire : ${nomPiece} retiré(e) du plateau`;
+        const enEchecJoueur = this.estEnEchec(this.plateau, couleurJoueur);
+        const nomJoueurPl = couleurJoueur === 'blanc' ? 'les Blancs' : 'les Noirs';
+
+        return {
+            pieceSupprimee: choix.piece,
+            descriptionAction,
+            estAlerte: enEchecJoueur,
+            statutMessage: enEchecJoueur
+                ? `Échec au roi pour ${nomJoueurPl} !`
+                : `Tour des ${couleurJoueur === 'blanc' ? 'Blancs' : 'Noirs'} - Déplacez maintenant une pièce d'échecs`
+        };
+    }
+
+    executerCoup(lOrig, cOrig, lDest, cDest, typePromotion = 'dame') {
+        if (this.partieTerminee) return null;
+        const legaux = this.obtenirCoupsLegaux(lOrig, cOrig);
+        const coup = legaux.find(cp => cp.l === lDest && cp.c === cDest);
+        if (!coup) return null;
+
+        const piece = this.plateau[lOrig][cOrig];
+        const couleurActuelle = this.tour;
+        const adversaire = couleurActuelle === 'blanc' ? 'noir' : 'blanc';
+        const nomJoueurPl = couleurActuelle === 'blanc' ? 'les Blancs' : 'les Noirs';
+
+        const { capture: pieceCapturee, cFinal } = this.appliquerMouvementSurGrille(this.plateau, lOrig, cOrig, coup);
+
+        let descriptionAction = '';
+        if (pieceCapturee) {
+            if (couleurActuelle === 'blanc') {
+                this.capturesParBlancs.push(pieceCapturee);
+            } else {
+                this.capturesParNoirs.push(pieceCapturee);
+            }
+            descriptionAction = `${this.nomPieceFrancais(piece.type, couleurActuelle, true)} prend ${this.nomPieceFrancais(pieceCapturee.type, adversaire)}`;
+        } else if (coup.special === 'petit-roque') {
+            descriptionAction = `Petit roque effectué par ${nomJoueurPl}`;
+        } else if (coup.special === 'grand-roque') {
+            descriptionAction = `Grand roque effectué par ${nomJoueurPl}`;
+        } else {
+            const coord = `${String.fromCharCode(97 + cFinal)}${8 - coup.l}`;
+            descriptionAction = `${this.nomPieceFrancais(piece.type, couleurActuelle, true)} se déplace en ${coord}`;
+        }
+
+        if (coup.special === 'promotion') {
+            piece.type = typePromotion;
+            descriptionAction += ` et se promeut en ${this.nomPieceFrancais(typePromotion, couleurActuelle)}`;
+        }
+
+        if (piece.type === 'roi') {
+            this.droitsRoque[couleurActuelle].petit = false;
+            this.droitsRoque[couleurActuelle].grand = false;
+        }
+        if (piece.type === 'tour') {
+            this.retirerDroitsRoqueTour(couleurActuelle, lOrig, cOrig);
+        }
+        if (pieceCapturee && pieceCapturee.type === 'tour') {
+            this.retirerDroitsRoqueTour(adversaire, coup.l, coup.c);
+        }
+
+        if (coup.special === 'double-pas') {
+            const dir = couleurActuelle === 'blanc' ? -1 : 1;
+            this.cibleEnPassant = { l: lOrig + dir, c: cOrig };
+        } else {
+            this.cibleEnPassant = null;
+        }
+
+        this.dernierCoup = { orig: { l: lOrig, c: cOrig }, dest: { l: coup.l, c: cFinal } };
+        this.tour = adversaire;
+
+        return this.evaluerEtatApresAction(couleurActuelle, descriptionAction);
     }
 }
