@@ -22,6 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const elBlocMainNoir = document.getElementById('bloc-main-noir');
     const elCompteurBlanc = document.getElementById('compteur-cartes-blanc');
     const elCompteurNoir = document.getElementById('compteur-cartes-noir');
+    const elApercuCarte = document.getElementById('apercu-carte');
+    const elApercuCarteTexte = document.getElementById('apercu-carte-texte');
 
     let pieceEnMain = null;
     let caseOrigine = null;
@@ -99,10 +101,15 @@ document.addEventListener('DOMContentLoaded', () => {
         remplirMain(elMainNoir, cartes.mains.noir, 'noir');
 
         if (cartes.carteDefaussee) {
-            elZoneDefausse.innerHTML = `<div class="carte-face verrouillee">
+            const defausseDiv = document.createElement('div');
+            defausseDiv.className = 'carte-face verrouillee';
+            defausseDiv.innerHTML = `
                 <span class="carte-numero">${cartes.carteDefaussee.numero}</span>
                 <span class="carte-libelle">${cartes.carteDefaussee.texte}</span>
-            </div>`;
+            `;
+            defausseDiv.addEventListener('pointerdown', (e) => afficherApercuSeul(e, cartes.carteDefaussee));
+            elZoneDefausse.innerHTML = '';
+            elZoneDefausse.appendChild(defausseDiv);
         } else {
             elZoneDefausse.innerHTML = '<span class="indice-defausse">Glissez une carte ici</span>';
         }
@@ -120,17 +127,39 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="carte-libelle">${carte.texte}</span>
             `;
             if (estTourJoueur) {
-                carteDiv.addEventListener('pointerdown', (e) => debuterGlisserCarte(e, carte.numero, carteDiv));
+                carteDiv.addEventListener('pointerdown', (e) => debuterGlisserCarte(e, carte, carteDiv));
+            } else {
+                carteDiv.addEventListener('pointerdown', (e) => afficherApercuSeul(e, carte));
             }
             conteneur.appendChild(carteDiv);
         });
     }
 
-    /* Gestion du glisser-déposer des cartes */
-    function debuterGlisserCarte(evenement, numero, carteDiv) {
+    /* Affichage de l'aperçu agrandi pendant l'appui maintenu */
+    function ouvrirApercuCarte(carte) {
+        elApercuCarteTexte.textContent = `Numéro de la carte ${carte.numero}`;
+        elApercuCarte.classList.remove('cache');
+    }
+
+    function fermerApercuCarte() {
+        elApercuCarte.classList.add('cache');
+        window.removeEventListener('pointerup', fermerApercuCarte);
+        window.removeEventListener('pointercancel', fermerApercuCarte);
+    }
+
+    function afficherApercuSeul(evenement, carte) {
         evenement.preventDefault();
+        ouvrirApercuCarte(carte);
+        window.addEventListener('pointerup', fermerApercuCarte);
+        window.addEventListener('pointercancel', fermerApercuCarte);
+    }
+
+    /* Gestion du glisser-déposer des cartes */
+    function debuterGlisserCarte(evenement, carte, carteDiv) {
+        evenement.preventDefault();
+        ouvrirApercuCarte(carte);
         carteEnMain = carteDiv;
-        numeroCarteGlissee = numero;
+        numeroCarteGlissee = carte.numero;
 
         const rect = carteDiv.getBoundingClientRect();
         carteDiv.style.width = `${rect.width}px`;
@@ -160,6 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.removeEventListener('pointermove', surMouvementCarte);
         window.removeEventListener('pointerup', surRelachementCarte);
         window.removeEventListener('pointercancel', surRelachementCarte);
+        fermerApercuCarte();
 
         if (!carteEnMain) return;
 
