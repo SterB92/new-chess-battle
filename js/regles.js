@@ -30,7 +30,8 @@ const ReglesJeu = (() => {
                 "Maximum 5 cartes : chaque joueur peut détenir au maximum 5 cartes face visible devant lui sous l'échiquier.",
                 "Lire une carte : maintenez appuyé sur n'importe quelle carte pour afficher son action en grand au centre de l'échiquier.",
                 "Quand jouer une carte : vous devez obligatoirement posséder 5 cartes en main pour avoir le droit d'en jouer une.",
-                "Comment jouer une carte : avant de déplacer votre pièce d'échecs, glissez l'une de vos 5 cartes vers l'emplacement « Carte jouée » à gauche de l'échiquier. Vous ne piochez pas après avoir joué une carte : vous déplacez directement votre pièce, et vous piocherez au tour suivant pour compléter votre main."
+                "Comment jouer une carte : avant de déplacer votre pièce d'échecs, glissez l'une de vos 5 cartes vers l'emplacement « Carte jouée » à gauche de l'échiquier. Vous ne piochez pas après avoir joué une carte : vous déplacez directement votre pièce, et vous piocherez au tour suivant pour compléter votre main.",
+                "Cartes Croix rouge (Suppression) : lorsque vous jouez l'une de ces cartes, une pièce adverse présente sur l'échiquier (hors Roi) est choisie au hasard, retirée immédiatement du plateau et ajoutée à vos pièces capturées avant que vous ne jouiez votre coup."
             ]
         }
     ];
