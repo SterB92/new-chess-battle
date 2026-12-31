@@ -1,0 +1,372 @@
+/* Règles officielles des échecs, validation des coups et annonces en français */
+class MoteurEchecs {
+    constructor() {
+        this.reinitialiser();
+    }
+
+    reinitialiser() {
+        this.plateau = this.creerPlateauInitial();
+        this.tour = 'blanc';
+        this.droitsRoque = {
+            blanc: { petit: true, grand: true },
+            noir: { petit: true, grand: true }
+        };
+        this.cibleEnPassant = null;
+        this.capturesParBlancs = [];
+        this.capturesParNoirs = [];
+        this.partieTerminee = false;
+        this.dernierCoup = null;
+    }
+
+    creerPlateauInitial() {
+        const ordre = ['tour', 'cavalier', 'fou', 'dame', 'roi', 'fou', 'cavalier', 'tour'];
+        const grille = Array.from({ length: 8 }, () => Array(8).fill(null));
+        for (let col = 0; col < 8; col++) {
+            grille[0][col] = { type: ordre[col], couleur: 'noir' };
+            grille[1][col] = { type: 'pion', couleur: 'noir' };
+            grille[6][col] = { type: 'pion', couleur: 'blanc' };
+            grille[7][col] = { type: ordre[col], couleur: 'blanc' };
+        }
+        return grille;
+    }
+
+    estDansPlateau(l, c) {
+        return l >= 0 && l < 8 && c >= 0 && c < 8;
+    }
+
+    clonerPlateau(plateau) {
+        return plateau.map(ligne => ligne.map(p => (p ? { ...p } : null)));
+    }
+
+    trouverRoi(plateau, couleur) {
+        for (let l = 0; l < 8; l++) {
+            for (let c = 0; c < 8; c++) {
+                const p = plateau[l][c];
+                if (p && p.type === 'roi' && p.couleur === couleur) {
+                    return { l, c };
+                }
+            }
+        }
+        return null;
+    }
+
+    estCaseAttaquee(plateau, lCible, cCible, parCouleur) {
+        const dirPion = parCouleur === 'blanc' ? -1 : 1;
+        for (const dc of [-1, 1]) {
+            const lp = lCible - dirPion;
+            const cp = cCible + dc;
+            if (this.estDansPlateau(lp, cp)) {
+                const p = plateau[lp][cp];
+                if (p && p.couleur === parCouleur && p.type === 'pion') return true;
+            }
+        }
+
+        const sautsCavalier = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+        for (const [dl, dc] of sautsCavalier) {
+            const l = lCible + dl;
+            const c = cCible + dc;
+            if (this.estDansPlateau(l, c)) {
+                const p = plateau[l][c];
+                if (p && p.couleur === parCouleur && p.type === 'cavalier') return true;
+            }
+        }
+
+        for (let dl = -1; dl <= 1; dl++) {
+            for (let dc = -1; dc <= 1; dc++) {
+                if (dl === 0 && dc === 0) continue;
+                const l = lCible + dl;
+                const c = cCible + dc;
+                if (this.estDansPlateau(l, c)) {
+                    const p = plateau[l][c];
+                    if (p && p.couleur === parCouleur && p.type === 'roi') return true;
+                }
+            }
+        }
+
+        const axesDroits = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (const [dl, dc] of axesDroits) {
+            let l = lCible + dl;
+            let c = cCible + dc;
+            while (this.estDansPlateau(l, c)) {
+                const p = plateau[l][c];
+                if (p) {
+                    if (p.couleur === parCouleur && (p.type === 'tour' || p.type === 'dame')) return true;
+                    break;
+                }
+                l += dl;
+                c += dc;
+            }
+        }
+
+        const axesDiagonaux = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+        for (const [dl, dc] of axesDiagonaux) {
+            let l = lCible + dl;
+            let c = cCible + dc;
+            while (this.estDansPlateau(l, c)) {
+                const p = plateau[l][c];
+                if (p) {
+                    if (p.couleur === parCouleur && (p.type === 'fou' || p.type === 'dame')) return true;
+                    break;
+                }
+                l += dl;
+                c += dc;
+            }
+        }
+
+        return false;
+    }
+
+    estEnEchec(plateau, couleur) {
+        const roi = this.trouverRoi(plateau, couleur);
+        if (!roi) return false;
+        const adversaire = couleur === 'blanc' ? 'noir' : 'blanc';
+        return this.estCaseAttaquee(plateau, roi.l, roi.c, adversaire);
+    }
+
+    obtenirCoupsPseudoLegaux(plateau, l, c) {
+        const piece = plateau[l][c];
+        if (!piece) return [];
+        const coups = [];
+        const couleur = piece.couleur;
+        const adversaire = couleur === 'blanc' ? 'noir' : 'blanc';
+
+        const ajouterSiValide = (nl, nc, special = null) => {
+            if (!this.estDansPlateau(nl, nc)) return false;
+            const cible = plateau[nl][nc];
+            if (!cible) {
+                coups.push({ l: nl, c: nc, special });
+                return true;
+            }
+            if (cible.couleur === adversaire) {
+                coups.push({ l: nl, c: nc, special });
+            }
+            return false;
+        };
+
+        if (piece.type === 'pion') {
+            const dir = couleur === 'blanc' ? -1 : 1;
+            const ligneDepart = couleur === 'blanc' ? 6 : 1;
+            const lignePromo = couleur === 'blanc' ? 0 : 7;
+
+            if (this.estDansPlateau(l + dir, c) && !plateau[l + dir][c]) {
+                const spec = (l + dir === lignePromo) ? 'promotion' : null;
+                coups.push({ l: l + dir, c, special: spec });
+                if (l === ligneDepart && !plateau[l + 2 * dir][c]) {
+                    coups.push({ l: l + 2 * dir, c, special: 'double-pas' });
+                }
+            }
+
+            for (const dc of [-1, 1]) {
+                const nl = l + dir;
+                const nc = c + dc;
+                if (!this.estDansPlateau(nl, nc)) continue;
+                const cible = plateau[nl][nc];
+                if (cible && cible.couleur === adversaire) {
+                    const spec = (nl === lignePromo) ? 'promotion' : null;
+                    coups.push({ l: nl, c: nc, special: spec });
+                }
+                if (this.cibleEnPassant && this.cibleEnPassant.l === nl && this.cibleEnPassant.c === nc) {
+                    coups.push({ l: nl, c: nc, special: 'en-passant' });
+                }
+            }
+        } else if (piece.type === 'cavalier') {
+            const sauts = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+            for (const [dl, dc] of sauts) ajouterSiValide(l + dl, c + dc);
+        } else if (piece.type === 'roi') {
+            for (let dl = -1; dl <= 1; dl++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    if (dl !== 0 || dc !== 0) ajouterSiValide(l + dl, c + dc);
+                }
+            }
+            const ligneRoi = couleur === 'blanc' ? 7 : 0;
+            if (l === ligneRoi && c === 4 && !this.estEnEchec(plateau, couleur)) {
+                if (this.droitsRoque[couleur].petit && !plateau[ligneRoi][5] && !plateau[ligneRoi][6]) {
+                    if (!this.estCaseAttaquee(plateau, ligneRoi, 5, adversaire) &&
+                        !this.estCaseAttaquee(plateau, ligneRoi, 6, adversaire)) {
+                        coups.push({ l: ligneRoi, c: 6, special: 'petit-roque' });
+                    }
+                }
+                if (this.droitsRoque[couleur].grand && !plateau[ligneRoi][3] && !plateau[ligneRoi][2] && !plateau[ligneRoi][1]) {
+                    if (!this.estCaseAttaquee(plateau, ligneRoi, 3, adversaire) &&
+                        !this.estCaseAttaquee(plateau, ligneRoi, 2, adversaire)) {
+                        coups.push({ l: ligneRoi, c: 2, special: 'grand-roque' });
+                    }
+                }
+            }
+        } else {
+            const directions = [];
+            if (piece.type === 'tour' || piece.type === 'dame') {
+                directions.push([-1, 0], [1, 0], [0, -1], [0, 1]);
+            }
+            if (piece.type === 'fou' || piece.type === 'dame') {
+                directions.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
+            }
+            for (const [dl, dc] of directions) {
+                let nl = l + dl;
+                let nc = c + dc;
+                while (ajouterSiValide(nl, nc)) {
+                    nl += dl;
+                    nc += dc;
+                }
+            }
+        }
+        return coups;
+    }
+
+    simulerCoup(plateau, lOrig, cOrig, coup) {
+        const copie = this.clonerPlateau(plateau);
+        const piece = copie[lOrig][cOrig];
+        copie[coup.l][coup.c] = piece;
+        copie[lOrig][cOrig] = null;
+
+        if (coup.special === 'en-passant') {
+            copie[lOrig][coup.c] = null;
+        } else if (coup.special === 'petit-roque') {
+            copie[coup.l][5] = copie[coup.l][7];
+            copie[coup.l][7] = null;
+        } else if (coup.special === 'grand-roque') {
+            copie[coup.l][3] = copie[coup.l][0];
+            copie[coup.l][0] = null;
+        }
+        return copie;
+    }
+
+    obtenirCoupsLegaux(l, c) {
+        const piece = this.plateau[l][c];
+        if (!piece || piece.couleur !== this.tour) return [];
+        const pseudo = this.obtenirCoupsPseudoLegaux(this.plateau, l, c);
+        return pseudo.filter(coup => {
+            const copie = this.simulerCoup(this.plateau, l, c, coup);
+            return !this.estEnEchec(copie, piece.couleur);
+        });
+    }
+
+    aUnCoupLegal(couleur) {
+        const sauvegardeTour = this.tour;
+        this.tour = couleur;
+        for (let l = 0; l < 8; l++) {
+            for (let c = 0; c < 8; c++) {
+                const p = this.plateau[l][c];
+                if (p && p.couleur === couleur && this.obtenirCoupsLegaux(l, c).length > 0) {
+                    this.tour = sauvegardeTour;
+                    return true;
+                }
+            }
+        }
+        this.tour = sauvegardeTour;
+        return false;
+    }
+
+    nomPieceFrancais(type, couleur, avecMajuscule = false) {
+        const noms = {
+            pion: { m: 'pion', f: false },
+            tour: { m: 'tour', f: true },
+            cavalier: { m: 'cavalier', f: false },
+            fou: { m: 'fou', f: false },
+            dame: { m: 'dame', f: true },
+            roi: { m: 'roi', f: false }
+        };
+        const info = noms[type];
+        const adj = couleur === 'blanc' ? (info.f ? 'blanche' : 'blanc') : (info.f ? 'noire' : 'noir');
+        const texte = `${info.m} ${adj}`;
+        return avecMajuscule ? texte.charAt(0).toUpperCase() + texte.slice(1) : texte;
+    }
+
+    executerCoup(lOrig, cOrig, lDest, cDest, typePromotion = 'dame') {
+        if (this.partieTerminee) return null;
+        const legaux = this.obtenirCoupsLegaux(lOrig, cOrig);
+        const coup = legaux.find(cp => cp.l === lDest && cp.c === cDest);
+        if (!coup) return null;
+
+        const piece = this.plateau[lOrig][cOrig];
+        let pieceCapturee = this.plateau[lDest][cDest];
+        const couleurActuelle = this.tour;
+        const adversaire = couleurActuelle === 'blanc' ? 'noir' : 'blanc';
+        const nomJoueurPl = couleurActuelle === 'blanc' ? 'les Blancs' : 'les Noirs';
+        const nomAdversairePl = adversaire === 'blanc' ? 'les Blancs' : 'les Noirs';
+
+        let descriptionAction = '';
+
+        if (coup.special === 'en-passant') {
+            pieceCapturee = this.plateau[lOrig][cDest];
+            this.plateau[lOrig][cDest] = null;
+        }
+
+        if (pieceCapturee) {
+            if (couleurActuelle === 'blanc') {
+                this.capturesParBlancs.push(pieceCapturee);
+            } else {
+                this.capturesParNoirs.push(pieceCapturee);
+            }
+            descriptionAction = `${this.nomPieceFrancais(piece.type, couleurActuelle, true)} prend ${this.nomPieceFrancais(pieceCapturee.type, adversaire)}`;
+        } else if (coup.special === 'petit-roque') {
+            descriptionAction = `Petit roque effectué par ${nomJoueurPl}`;
+        } else if (coup.special === 'grand-roque') {
+            descriptionAction = `Grand roque effectué par ${nomJoueurPl}`;
+        } else {
+            const coord = `${String.fromCharCode(97 + cDest)}${8 - lDest}`;
+            descriptionAction = `${this.nomPieceFrancais(piece.type, couleurActuelle, true)} se déplace en ${coord}`;
+        }
+
+        this.plateau[lDest][cDest] = piece;
+        this.plateau[lOrig][cOrig] = null;
+
+        if (coup.special === 'petit-roque') {
+            this.plateau[lDest][5] = this.plateau[lDest][7];
+            this.plateau[lDest][7] = null;
+        } else if (coup.special === 'grand-roque') {
+            this.plateau[lDest][3] = this.plateau[lDest][0];
+            this.plateau[lDest][0] = null;
+        } else if (coup.special === 'promotion') {
+            piece.type = typePromotion;
+            descriptionAction += ` et se promeut en ${this.nomPieceFrancais(typePromotion, couleurActuelle)}`;
+        }
+
+        // Mise à jour des droits au roque
+        if (piece.type === 'roi') {
+            this.droitsRoque[couleurActuelle].petit = false;
+            this.droitsRoque[couleurActuelle].grand = false;
+        }
+        if (piece.type === 'tour') {
+            if (cOrig === 0) this.droitsRoque[couleurActuelle].grand = false;
+            if (cOrig === 7) this.droitsRoque[couleurActuelle].petit = false;
+        }
+        if (pieceCapturee && pieceCapturee.type === 'tour') {
+            const ligneAdv = adversaire === 'blanc' ? 7 : 0;
+            if (lDest === ligneAdv && cDest === 0) this.droitsRoque[adversaire].grand = false;
+            if (lDest === ligneAdv && cDest === 7) this.droitsRoque[adversaire].petit = false;
+        }
+
+        // Mise à jour prise en passant
+        if (coup.special === 'double-pas') {
+            const dir = couleurActuelle === 'blanc' ? -1 : 1;
+            this.cibleEnPassant = { l: lOrig + dir, c: cOrig };
+        } else {
+            this.cibleEnPassant = null;
+        }
+
+        this.dernierCoup = { orig: { l: lOrig, c: cOrig }, dest: { l: lDest, c: cDest } };
+        this.tour = adversaire;
+
+        // Vérification échec, mat et pat
+        const enEchec = this.estEnEchec(this.plateau, adversaire);
+        const peutJouer = this.aUnCoupLegal(adversaire);
+        let statutMessage = `Tour des ${adversaire === 'blanc' ? 'Blancs' : 'Noirs'}`;
+        let estAlerte = false;
+
+        if (enEchec && !peutJouer) {
+            statutMessage = `Échec et mat ! Victoire pour ${nomJoueurPl}`;
+            estAlerte = true;
+            this.partieTerminee = true;
+        } else if (!enEchec && !peutJouer) {
+            statutMessage = `Pat ! Partie nulle`;
+            estAlerte = true;
+            this.partieTerminee = true;
+        } else if (enEchec) {
+            statutMessage = `Échec au roi pour ${nomAdversairePl} !`;
+            estAlerte = true;
+        }
+
+        return { statutMessage, estAlerte, descriptionAction };
+    }
+}
