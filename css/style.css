@@ -180,6 +180,7 @@ body {
 }
 
 .conteneur-echiquier {
+    position: relative;
     padding: 10px;
     background-color: var(--bordure-echiquier);
     border-radius: 6px;
@@ -332,23 +333,22 @@ body {
     font-size: 0.62rem;
 }
 
-/* Fenêtre de lecture pendant l'appui maintenu sur une carte */
+/* Fenêtre de lecture centrée au milieu de l'échiquier */
 .apercu-carte {
-    position: fixed;
-    top: 18%;
+    position: absolute;
+    top: 50%;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translate(-50%, -50%);
     background-color: var(--carte-face-fond);
     color: var(--carte-face-texte);
     border: 3px solid var(--carte-bordure);
     border-radius: 10px;
-    padding: 14px 22px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    padding: 14px 20px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
     text-align: center;
-    z-index: 1500;
+    z-index: 500;
     pointer-events: none;
-    min-width: 240px;
-    max-width: 86vw;
+    width: min(84%, 280px);
 }
 
 .apercu-carte.cache {
