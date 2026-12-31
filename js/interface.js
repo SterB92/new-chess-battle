@@ -78,6 +78,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (moteur.partieTerminee) {
             elInfoPioche.textContent = 'Partie terminée';
+        } else if (cartes.aJoueCarteCeTour) {
+            elInfoPioche.textContent = 'Déplacez une pièce';
         } else if (cartes.pioche.length === 0) {
             elInfoPioche.textContent = 'Pioche vide';
         } else if (cartes.mains[moteur.tour].length >= 5) {
@@ -178,6 +180,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const carteJouee = cartes.jouerCarte(moteur.tour, numero);
             if (carteJouee) {
                 elJournal.textContent = `L’action de la carte ${carteJouee.numero}`;
+                if (!moteur.estEnEchec(moteur.plateau, moteur.tour)) {
+                    const nomJoueur = moteur.tour === 'blanc' ? 'Blancs' : 'Noirs';
+                    elStatut.textContent = `Tour des ${nomJoueur} - Déplacez maintenant une pièce d'échecs`;
+                }
                 afficherZoneCartes();
             }
         }

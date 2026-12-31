@@ -28,7 +28,7 @@ class GestionnaireCartes {
     }
 
     peutPiocher(couleur) {
-        if (this.aPiocheCeTour) return false;
+        if (this.aPiocheCeTour || this.aJoueCarteCeTour) return false;
         if (this.pioche.length === 0) return false;
         return this.mains[couleur].length < 5;
     }
