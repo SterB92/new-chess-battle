@@ -93,6 +93,19 @@ document.addEventListener('DOMContentLoaded', () => {
             .join('');
     }
 
+    function creerElementCarteFace(carte, estJouable) {
+        const carteDiv = document.createElement('div');
+        carteDiv.className = `carte-face ${estJouable ? '' : 'verrouillee'}`;
+        const visuelPrincipal = carte.iconeSvg
+            ? `<div class="carte-icone">${carte.iconeSvg}</div>`
+            : `<span class="carte-numero">${carte.numero}</span>`;
+        carteDiv.innerHTML = `
+            ${visuelPrincipal}
+            <span class="carte-libelle">${carte.libelleCourt}</span>
+        `;
+        return carteDiv;
+    }
+
     function afficherZoneCartes() {
         elCompteurPioche.textContent = cartes.pioche.length;
         btnPioche.innerHTML = cartes.pioche.length > 0 ? cartes.obtenirSvgDosCarte() : '';
@@ -122,12 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
         remplirMain(elMainNoir, cartes.mains.noir, 'noir');
 
         if (cartes.carteDefaussee) {
-            const defausseDiv = document.createElement('div');
-            defausseDiv.className = 'carte-face verrouillee';
-            defausseDiv.innerHTML = `
-                <span class="carte-numero">${cartes.carteDefaussee.numero}</span>
-                <span class="carte-libelle">${cartes.carteDefaussee.texte}</span>
-            `;
+            const defausseDiv = creerElementCarteFace(cartes.carteDefaussee, false);
             defausseDiv.addEventListener('pointerdown', (e) => afficherApercuSeul(e, cartes.carteDefaussee));
             elZoneDefausse.innerHTML = '';
             elZoneDefausse.appendChild(defausseDiv);
@@ -141,12 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const estTourJoueur = !moteur.partieTerminee && moteur.tour === couleur && cartes.peutJouerCarte(couleur);
 
         listeCartes.forEach(carte => {
-            const carteDiv = document.createElement('div');
-            carteDiv.className = `carte-face ${estTourJoueur ? '' : 'verrouillee'}`;
-            carteDiv.innerHTML = `
-                <span class="carte-numero">${carte.numero}</span>
-                <span class="carte-libelle">${carte.texte}</span>
-            `;
+            const carteDiv = creerElementCarteFace(carte, estTourJoueur);
             if (estTourJoueur) {
                 carteDiv.addEventListener('pointerdown', (e) => debuterGlisserCarte(e, carte, carteDiv));
             } else {
@@ -158,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* Affichage de l'aperçu agrandi pendant l'appui maintenu */
     function ouvrirApercuCarte(carte) {
-        elApercuCarteTexte.textContent = `Numéro de la carte ${carte.numero}`;
+        elApercuCarteTexte.textContent = carte.texteAction;
         elApercuCarte.classList.remove('cache');
     }
 
@@ -173,6 +176,27 @@ document.addEventListener('DOMContentLoaded', () => {
         ouvrirApercuCarte(carte);
         window.addEventListener('pointerup', fermerApercuCarte);
         window.addEventListener('pointercancel', fermerApercuCarte);
+    }
+
+    /* Application de l'effet spécial d'une carte jouée */
+    function appliquerEffetCarte(carteJouee) {
+        if (carteJouee.action === 'suppressionAleatoire') {
+            const resultat = moteur.supprimerPieceAdverseAleatoire(moteur.tour);
+            if (resultat) {
+                elJournal.textContent = resultat.descriptionAction;
+                elStatut.textContent = resultat.statutMessage;
+                elStatut.classList.toggle('alerte', resultat.estAlerte);
+            }
+            afficherTout();
+            return;
+        }
+
+        elJournal.textContent = carteJouee.texteAction;
+        if (!moteur.estEnEchec(moteur.plateau, moteur.tour)) {
+            const nomJoueur = moteur.tour === 'blanc' ? 'Blancs' : 'Noirs';
+            elStatut.textContent = `Tour des ${nomJoueur} - Déplacez maintenant une pièce d'échecs`;
+        }
+        afficherZoneCartes();
     }
 
     /* Gestion du glisser-déposer des cartes */
@@ -230,12 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (dansDefausse) {
             const carteJouee = cartes.jouerCarte(moteur.tour, numero);
             if (carteJouee) {
-                elJournal.textContent = `L’action de la carte ${carteJouee.numero}`;
-                if (!moteur.estEnEchec(moteur.plateau, moteur.tour)) {
-                    const nomJoueur = moteur.tour === 'blanc' ? 'Blancs' : 'Noirs';
-                    elStatut.textContent = `Tour des ${nomJoueur} - Déplacez maintenant une pièce d'échecs`;
-                }
-                afficherZoneCartes();
+                appliquerEffetCarte(carteJouee);
             }
         }
     }

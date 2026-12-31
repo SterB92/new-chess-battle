@@ -15,10 +15,7 @@ class GestionnaireCartes {
     creerPaquetMelange() {
         const paquet = [];
         for (let i = 1; i <= 25; i++) {
-            paquet.push({
-                numero: i,
-                texte: `Carte ${i}`
-            });
+            paquet.push(CatalogueCartes.obtenirCarte(i));
         }
         for (let i = paquet.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
