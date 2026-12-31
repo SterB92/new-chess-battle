@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewChessBattle - Jeu d'échecs</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="bandeau-annonce">
+        <h1 class="titre-jeu">NewChessBattle</h1>
+        <div id="message-statut" class="message-statut" role="status">
+            Tour des Blancs - Maintenez appuyé sur une pièce pour la déplacer
+        </div>
+        <div id="journal-action" class="journal-action">
+            Début de la partie
+        </div>
+    </header>
+
+    <main class="zone-principale">
+        <!-- Zone des pièces capturées à gauche -->
+        <aside class="panneau-captures" aria-label="Pièces capturées">
+            <div class="bloc-capture">
+                <h2>Prises par les Noirs</h2>
+                <div id="captures-par-noirs" class="liste-pieces-prises"></div>
+            </div>
+            <div class="bloc-capture">
+                <h2>Prises par les Blancs</h2>
+                <div id="captures-par-blancs" class="liste-pieces-prises"></div>
+            </div>
+        </aside>
+
+        <!-- Plateau d'échecs -->
+        <section class="conteneur-echiquier">
+            <div id="echiquier" class="echiquier" aria-label="Échiquier"></div>
+        </section>
+
+        <!-- Bouton de nouvelle partie -->
+        <aside class="panneau-controles">
+            <button id="btn-reinitialiser" class="bouton-action" type="button">
+                Nouvelle partie
+            </button>
+        </aside>
+    </main>
+
+    <!-- Fenêtre de choix pour la promotion d'un pion -->
+    <div id="modale-promotion" class="modale-promotion cache" role="dialog" aria-modal="true">
+        <div class="contenu-modale">
+            <p>Choisissez une pièce pour la promotion :</p>
+            <div id="choix-promotion" class="choix-promotion"></div>
+        </div>
+    </div>
+
+    <script src="js/pieces-svg.js"></script>
+    <script src="js/moteur-echecs.js"></script>
+    <script src="js/interface.js"></script>
+</body>
+</html>
