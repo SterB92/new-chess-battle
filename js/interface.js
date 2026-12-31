@@ -1,6 +1,8 @@
-/* Gestion de l'affichage et du glisser-déposer (maintien appuyé) */
+/* Gestion de l'affichage, du glisser-déposer des pièces et des cartes */
 document.addEventListener('DOMContentLoaded', () => {
     const moteur = new MoteurEchecs();
+    const cartes = new GestionnaireCartes();
+
     const elEchiquier = document.getElementById('echiquier');
     const elStatut = document.getElementById('message-statut');
     const elJournal = document.getElementById('journal-action');
@@ -10,9 +12,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalePromotion = document.getElementById('modale-promotion');
     const choixPromotion = document.getElementById('choix-promotion');
 
+    const btnPioche = document.getElementById('btn-pioche');
+    const elCompteurPioche = document.getElementById('compteur-pioche');
+    const elInfoPioche = document.getElementById('info-pioche');
+    const elZoneDefausse = document.getElementById('zone-defausse');
+    const elMainBlanc = document.getElementById('main-blanc');
+    const elMainNoir = document.getElementById('main-noir');
+    const elBlocMainBlanc = document.getElementById('bloc-main-blanc');
+    const elBlocMainNoir = document.getElementById('bloc-main-noir');
+    const elCompteurBlanc = document.getElementById('compteur-cartes-blanc');
+    const elCompteurNoir = document.getElementById('compteur-cartes-noir');
+
     let pieceEnMain = null;
     let caseOrigine = null;
     let caseSurvolee = null;
+
+    let carteEnMain = null;
+    let numeroCarteGlissee = null;
+
+    function afficherTout() {
+        afficherPlateau();
+        afficherZoneCartes();
+    }
 
     function afficherPlateau() {
         elEchiquier.innerHTML = '';
@@ -34,17 +55,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     const pieceDiv = document.createElement('div');
                     pieceDiv.className = 'piece';
                     pieceDiv.innerHTML = DessinsPieces.obtenirSvg(piece.type, piece.couleur);
-                    pieceDiv.addEventListener('pointerdown', (e) => debuterGlisser(e, l, c, pieceDiv, caseDiv));
+                    pieceDiv.addEventListener('pointerdown', (e) => debuterGlisserPiece(e, l, c, pieceDiv, caseDiv));
                     caseDiv.appendChild(pieceDiv);
                 }
 
                 elEchiquier.appendChild(caseDiv);
             }
         }
-        afficherCaptures();
-    }
-
-    function afficherCaptures() {
         elCapturesBlancs.innerHTML = moteur.capturesParBlancs
             .map(p => DessinsPieces.obtenirSvg(p.type, p.couleur))
             .join('');
@@ -53,6 +70,120 @@ document.addEventListener('DOMContentLoaded', () => {
             .join('');
     }
 
+    function afficherZoneCartes() {
+        elCompteurPioche.textContent = cartes.pioche.length;
+        btnPioche.innerHTML = cartes.pioche.length > 0 ? cartes.obtenirSvgDosCarte() : '';
+        const autorisePioche = !moteur.partieTerminee && cartes.peutPiocher(moteur.tour);
+        btnPioche.disabled = !autorisePioche;
+
+        if (moteur.partieTerminee) {
+            elInfoPioche.textContent = 'Partie terminée';
+        } else if (cartes.pioche.length === 0) {
+            elInfoPioche.textContent = 'Pioche vide';
+        } else if (cartes.mains[moteur.tour].length >= 5) {
+            elInfoPioche.textContent = 'Maximum 5 cartes atteint';
+        } else if (cartes.aPiocheCeTour) {
+            elInfoPioche.textContent = 'Carte déjà piochée ce tour';
+        } else {
+            elInfoPioche.textContent = 'Appuyez pour piocher';
+        }
+
+        elBlocMainBlanc.classList.toggle('actif', moteur.tour === 'blanc');
+        elBlocMainNoir.classList.toggle('actif', moteur.tour === 'noir');
+        elCompteurBlanc.textContent = cartes.mains.blanc.length;
+        elCompteurNoir.textContent = cartes.mains.noir.length;
+
+        remplirMain(elMainBlanc, cartes.mains.blanc, 'blanc');
+        remplirMain(elMainNoir, cartes.mains.noir, 'noir');
+
+        if (cartes.carteDefaussee) {
+            elZoneDefausse.innerHTML = `<div class="carte-face verrouillee">
+                <span class="carte-numero">${cartes.carteDefaussee.numero}</span>
+                <span class="carte-libelle">${cartes.carteDefaussee.texte}</span>
+            </div>`;
+        } else {
+            elZoneDefausse.innerHTML = '<span class="indice-defausse">Glissez une carte ici</span>';
+        }
+    }
+
+    function remplirMain(conteneur, listeCartes, couleur) {
+        conteneur.innerHTML = '';
+        const estTourJoueur = !moteur.partieTerminee && moteur.tour === couleur && cartes.peutJouerCarte(couleur);
+
+        listeCartes.forEach(carte => {
+            const carteDiv = document.createElement('div');
+            carteDiv.className = `carte-face ${estTourJoueur ? '' : 'verrouillee'}`;
+            carteDiv.innerHTML = `
+                <span class="carte-numero">${carte.numero}</span>
+                <span class="carte-libelle">${carte.texte}</span>
+            `;
+            if (estTourJoueur) {
+                carteDiv.addEventListener('pointerdown', (e) => debuterGlisserCarte(e, carte.numero, carteDiv));
+            }
+            conteneur.appendChild(carteDiv);
+        });
+    }
+
+    /* Gestion du glisser-déposer des cartes */
+    function debuterGlisserCarte(evenement, numero, carteDiv) {
+        evenement.preventDefault();
+        carteEnMain = carteDiv;
+        numeroCarteGlissee = numero;
+
+        const rect = carteDiv.getBoundingClientRect();
+        carteDiv.style.width = `${rect.width}px`;
+        carteDiv.style.height = `${rect.height}px`;
+        carteDiv.classList.add('en-deplacement');
+
+        deplacerElementSousPointeur(carteEnMain, evenement.clientX, evenement.clientY);
+
+        window.addEventListener('pointermove', surMouvementCarte, { passive: false });
+        window.addEventListener('pointerup', surRelachementCarte);
+        window.addEventListener('pointercancel', surRelachementCarte);
+    }
+
+    function estDansZoneDefausse(x, y) {
+        const rect = elZoneDefausse.getBoundingClientRect();
+        return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+    }
+
+    function surMouvementCarte(evenement) {
+        evenement.preventDefault();
+        if (!carteEnMain) return;
+        deplacerElementSousPointeur(carteEnMain, evenement.clientX, evenement.clientY);
+        elZoneDefausse.classList.toggle('survolee', estDansZoneDefausse(evenement.clientX, evenement.clientY));
+    }
+
+    function surRelachementCarte(evenement) {
+        window.removeEventListener('pointermove', surMouvementCarte);
+        window.removeEventListener('pointerup', surRelachementCarte);
+        window.removeEventListener('pointercancel', surRelachementCarte);
+
+        if (!carteEnMain) return;
+
+        carteEnMain.classList.remove('en-deplacement');
+        carteEnMain.style.width = '';
+        carteEnMain.style.height = '';
+        carteEnMain.style.left = '';
+        carteEnMain.style.top = '';
+        elZoneDefausse.classList.remove('survolee');
+
+        const dansDefausse = estDansZoneDefausse(evenement.clientX, evenement.clientY);
+        const numero = numeroCarteGlissee;
+
+        carteEnMain = null;
+        numeroCarteGlissee = null;
+
+        if (dansDefausse) {
+            const carteJouee = cartes.jouerCarte(moteur.tour, numero);
+            if (carteJouee) {
+                elJournal.textContent = `L’action de la carte ${carteJouee.numero}`;
+                afficherZoneCartes();
+            }
+        }
+    }
+
+    /* Gestion du glisser-déposer des pièces d'échecs */
     function obtenirCoordonneesCase(clientX, clientY) {
         const rect = elEchiquier.getBoundingClientRect();
         if (
@@ -69,7 +200,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return (l >= 0 && l < 8 && c >= 0 && c < 8) ? { l, c } : null;
     }
 
-    function nettoyerSurbrillance() {
+    function deplacerElementSousPointeur(element, x, y) {
+        element.style.left = `${x}px`;
+        element.style.top = `${y}px`;
+    }
+
+    function nettoyerSurbrillanceCase() {
         if (caseSurvolee) {
             caseSurvolee.classList.remove('selectionnee');
             caseSurvolee = null;
@@ -80,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function debuterGlisser(evenement, l, c, pieceDiv, caseDiv) {
+    function debuterGlisserPiece(evenement, l, c, pieceDiv, caseDiv) {
         if (moteur.partieTerminee) return;
         const piece = moteur.plateau[l][c];
         if (!piece || piece.couleur !== moteur.tour) return;
@@ -95,24 +231,24 @@ document.addEventListener('DOMContentLoaded', () => {
         pieceDiv.classList.add('en-deplacement');
         caseDiv.classList.add('selectionnee');
 
-        deplacerPieceSousPointeur(evenement.clientX, evenement.clientY);
+        deplacerElementSousPointeur(pieceEnMain, evenement.clientX, evenement.clientY);
 
-        window.addEventListener('pointermove', surMouvementPointeur, { passive: false });
-        window.addEventListener('pointerup', surRelachementPointeur);
-        window.addEventListener('pointercancel', surRelachementPointeur);
+        window.addEventListener('pointermove', surMouvementPiece, { passive: false });
+        window.addEventListener('pointerup', surRelachementPiece);
+        window.addEventListener('pointercancel', surRelachementPiece);
     }
 
-    function deplacerPieceSousPointeur(x, y) {
+    function surMouvementPiece(evenement) {
+        evenement.preventDefault();
         if (!pieceEnMain) return;
-        pieceEnMain.style.left = `${x}px`;
-        pieceEnMain.style.top = `${y}px`;
+        deplacerElementSousPointeur(pieceEnMain, evenement.clientX, evenement.clientY);
 
         if (caseSurvolee) {
             caseSurvolee.classList.remove('selectionnee');
             caseSurvolee = null;
         }
 
-        const coords = obtenirCoordonneesCase(x, y);
+        const coords = obtenirCoordonneesCase(evenement.clientX, evenement.clientY);
         if (coords) {
             const cible = elEchiquier.children[coords.l * 8 + coords.c];
             if (cible) {
@@ -122,15 +258,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function surMouvementPointeur(evenement) {
-        evenement.preventDefault();
-        deplacerPieceSousPointeur(evenement.clientX, evenement.clientY);
-    }
-
-    function surRelachementPointeur(evenement) {
-        window.removeEventListener('pointermove', surMouvementPointeur);
-        window.removeEventListener('pointerup', surRelachementPointeur);
-        window.removeEventListener('pointercancel', surRelachementPointeur);
+    function surRelachementPiece(evenement) {
+        window.removeEventListener('pointermove', surMouvementPiece);
+        window.removeEventListener('pointerup', surRelachementPiece);
+        window.removeEventListener('pointercancel', surRelachementPiece);
 
         if (!pieceEnMain || !caseOrigine) return;
 
@@ -139,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pieceEnMain.style.height = '';
         pieceEnMain.style.left = '';
         pieceEnMain.style.top = '';
-        nettoyerSurbrillance();
+        nettoyerSurbrillanceCase();
 
         const coordsCible = obtenirCoordonneesCase(evenement.clientX, evenement.clientY);
         const lOrig = caseOrigine.l;
@@ -159,8 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
             demanderPromotion(lOrig, cOrig, coordsCible.l, coordsCible.c);
         } else {
             const resultat = moteur.executerCoup(lOrig, cOrig, coordsCible.l, coordsCible.c);
-            actualiserAnnonces(resultat);
-            afficherPlateau();
+            terminerTourJoueur(resultat);
         }
     }
 
@@ -176,8 +306,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => {
                 modalePromotion.classList.add('cache');
                 const resultat = moteur.executerCoup(lOrig, cOrig, lDest, cDest, type);
-                actualiserAnnonces(resultat);
-                afficherPlateau();
+                terminerTourJoueur(resultat);
             });
             choixPromotion.appendChild(btn);
         });
@@ -185,20 +314,33 @@ document.addEventListener('DOMContentLoaded', () => {
         modalePromotion.classList.remove('cache');
     }
 
-    function actualiserAnnonces(resultat) {
+    function terminerTourJoueur(resultat) {
         if (!resultat) return;
         elStatut.textContent = resultat.statutMessage;
         elStatut.classList.toggle('alerte', resultat.estAlerte);
         elJournal.textContent = resultat.descriptionAction;
+        cartes.nouveauTour();
+        afficherTout();
     }
+
+    btnPioche.addEventListener('click', () => {
+        if (moteur.partieTerminee) return;
+        const cartePiochee = cartes.piocher(moteur.tour);
+        if (cartePiochee) {
+            const nomJoueur = moteur.tour === 'blanc' ? 'Les Blancs' : 'Les Noirs';
+            elJournal.textContent = `${nomJoueur} piochent une carte`;
+            afficherZoneCartes();
+        }
+    });
 
     btnReinitialiser.addEventListener('click', () => {
         moteur.reinitialiser();
-        elStatut.textContent = 'Tour des Blancs - Maintenez appuyé sur une pièce pour la déplacer';
+        cartes.reinitialiser();
+        elStatut.textContent = 'Tour des Blancs - Piochez une carte ou déplacez une pièce';
         elStatut.classList.remove('alerte');
         elJournal.textContent = 'Nouvelle partie commencée';
-        afficherPlateau();
+        afficherTout();
     });
 
-    afficherPlateau();
+    afficherTout();
 });
