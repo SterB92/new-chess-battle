@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let pieceEnMain = null;
     let caseOrigine = null;
+    let caseSurvolee = null;
 
     function afficherPlateau() {
         elEchiquier.innerHTML = '';
@@ -20,8 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const caseDiv = document.createElement('div');
                 const estClaire = (l + c) % 2 === 0;
                 caseDiv.className = `case ${estClaire ? 'case-claire' : 'case-foncee'}`;
-                caseDiv.dataset.ligne = l;
-                caseDiv.dataset.colonne = c;
 
                 if (moteur.dernierCoup) {
                     const { orig, dest } = moteur.dernierCoup;
@@ -54,6 +53,33 @@ document.addEventListener('DOMContentLoaded', () => {
             .join('');
     }
 
+    function obtenirCoordonneesCase(clientX, clientY) {
+        const rect = elEchiquier.getBoundingClientRect();
+        if (
+            clientX < rect.left ||
+            clientX > rect.right ||
+            clientY < rect.top ||
+            clientY > rect.bottom
+        ) {
+            return null;
+        }
+        const tailleCase = rect.width / 8;
+        const c = Math.floor((clientX - rect.left) / tailleCase);
+        const l = Math.floor((clientY - rect.top) / tailleCase);
+        return (l >= 0 && l < 8 && c >= 0 && c < 8) ? { l, c } : null;
+    }
+
+    function nettoyerSurbrillance() {
+        if (caseSurvolee) {
+            caseSurvolee.classList.remove('selectionnee');
+            caseSurvolee = null;
+        }
+        if (caseOrigine) {
+            const caseDepart = elEchiquier.children[caseOrigine.l * 8 + caseOrigine.c];
+            if (caseDepart) caseDepart.classList.remove('selectionnee');
+        }
+    }
+
     function debuterGlisser(evenement, l, c, pieceDiv, caseDiv) {
         if (moteur.partieTerminee) return;
         const piece = moteur.plateau[l][c];
@@ -71,23 +97,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
         deplacerPieceSousPointeur(evenement.clientX, evenement.clientY);
 
-        window.addEventListener('pointermove', surMouvementPointeur);
+        window.addEventListener('pointermove', surMouvementPointeur, { passive: false });
         window.addEventListener('pointerup', surRelachementPointeur);
+        window.addEventListener('pointercancel', surRelachementPointeur);
     }
 
     function deplacerPieceSousPointeur(x, y) {
         if (!pieceEnMain) return;
         pieceEnMain.style.left = `${x}px`;
         pieceEnMain.style.top = `${y}px`;
+
+        if (caseSurvolee) {
+            caseSurvolee.classList.remove('selectionnee');
+            caseSurvolee = null;
+        }
+
+        const coords = obtenirCoordonneesCase(x, y);
+        if (coords) {
+            const cible = elEchiquier.children[coords.l * 8 + coords.c];
+            if (cible) {
+                cible.classList.add('selectionnee');
+                caseSurvolee = cible;
+            }
+        }
     }
 
     function surMouvementPointeur(evenement) {
+        evenement.preventDefault();
         deplacerPieceSousPointeur(evenement.clientX, evenement.clientY);
     }
 
     function surRelachementPointeur(evenement) {
         window.removeEventListener('pointermove', surMouvementPointeur);
         window.removeEventListener('pointerup', surRelachementPointeur);
+        window.removeEventListener('pointercancel', surRelachementPointeur);
 
         if (!pieceEnMain || !caseOrigine) return;
 
@@ -96,27 +139,29 @@ document.addEventListener('DOMContentLoaded', () => {
         pieceEnMain.style.height = '';
         pieceEnMain.style.left = '';
         pieceEnMain.style.top = '';
+        nettoyerSurbrillance();
 
-        const elementSousPointeur = document.elementFromPoint(evenement.clientX, evenement.clientY);
-        const caseCible = elementSousPointeur ? elementSousPointeur.closest('.case') : null;
-
-        if (caseCible) {
-            const lDest = parseInt(caseCible.dataset.ligne, 10);
-            const cDest = parseInt(caseCible.dataset.colonne, 10);
-            const coups = moteur.obtenirCoupsLegaux(caseOrigine.l, caseOrigine.c);
-            const coupValide = coups.find(cp => cp.l === lDest && cp.c === cDest);
-
-            if (coupValide && coupValide.special === 'promotion') {
-                demanderPromotion(caseOrigine.l, caseOrigine.c, lDest, cDest);
-            } else if (coupValide) {
-                const resultat = moteur.executerCoup(caseOrigine.l, caseOrigine.c, lDest, cDest);
-                actualiserAnnonces(resultat);
-            }
-        }
+        const coordsCible = obtenirCoordonneesCase(evenement.clientX, evenement.clientY);
+        const lOrig = caseOrigine.l;
+        const cOrig = caseOrigine.c;
 
         pieceEnMain = null;
         caseOrigine = null;
-        afficherPlateau();
+
+        if (!coordsCible) return;
+
+        const coups = moteur.obtenirCoupsLegaux(lOrig, cOrig);
+        const coupValide = coups.find(cp => cp.l === coordsCible.l && cp.c === coordsCible.c);
+
+        if (!coupValide) return;
+
+        if (coupValide.special === 'promotion') {
+            demanderPromotion(lOrig, cOrig, coordsCible.l, coordsCible.c);
+        } else {
+            const resultat = moteur.executerCoup(lOrig, cOrig, coordsCible.l, coordsCible.c);
+            actualiserAnnonces(resultat);
+            afficherPlateau();
+        }
     }
 
     function demanderPromotion(lOrig, cOrig, lDest, cDest) {
