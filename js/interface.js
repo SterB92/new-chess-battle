@@ -12,6 +12,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalePromotion = document.getElementById('modale-promotion');
     const choixPromotion = document.getElementById('choix-promotion');
 
+    const btnRegles = document.getElementById('btn-regles');
+    const modaleRegles = document.getElementById('modale-regles');
+    const btnFermerRegles = document.getElementById('btn-fermer-regles');
+    const elCorpsRegles = document.getElementById('corps-regles');
+
     const btnPioche = document.getElementById('btn-pioche');
     const elCompteurPioche = document.getElementById('compteur-pioche');
     const elInfoPioche = document.getElementById('info-pioche');
@@ -31,6 +36,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let carteEnMain = null;
     let numeroCarteGlissee = null;
+
+    elCorpsRegles.innerHTML = ReglesJeu.obtenirHtmlRegles();
+
+    btnRegles.addEventListener('click', () => {
+        modaleRegles.classList.remove('cache');
+    });
+
+    btnFermerRegles.addEventListener('click', () => {
+        modaleRegles.classList.add('cache');
+    });
+
+    modaleRegles.addEventListener('click', (evenement) => {
+        if (evenement.target === modaleRegles) {
+            modaleRegles.classList.add('cache');
+        }
+    });
 
     function afficherTout() {
         afficherPlateau();
