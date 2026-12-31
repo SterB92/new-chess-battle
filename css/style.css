@@ -32,10 +32,9 @@ body {
 
 .zone-principale {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 16px;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
     padding: 14px;
     width: 100%;
     max-width: 1320px;
@@ -46,7 +45,7 @@ body {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
-    width: min(94vw, 560px);
+    width: min(95vw, 720px);
 }
 
 .bloc-capture {
@@ -54,7 +53,7 @@ body {
     border: 1px solid var(--bordure-echiquier);
     border-radius: 6px;
     padding: 8px;
-    min-height: 95px;
+    min-height: 88px;
     min-width: 0;
 }
 
@@ -81,59 +80,13 @@ body {
     height: 24px;
 }
 
-/* Colonne à gauche de l'échiquier : Pioche en haut, Carte jouée en dessous */
-.colonne-cartes-cote {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    width: 142px;
-}
-
-.zone-pioche,
-.zone-defausse-conteneur {
-    background-color: var(--fond-panneau);
-    border: 1px solid var(--bordure-echiquier);
-    border-radius: 6px;
-    padding: 10px 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    gap: 6px;
-}
-
-.zone-defausse {
-    width: calc(var(--largeur-carte) + 14px);
-    height: calc(var(--hauteur-carte) + 14px);
-    border: 2px dashed var(--case-claire);
-    border-radius: 8px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: rgba(0, 0, 0, 0.25);
-    transition: background-color 0.15s, border-color 0.15s;
-}
-
-.zone-defausse.survolee {
-    background-color: var(--surbrillance-selection);
-    border-style: solid;
-}
-
-.indice-defausse {
-    font-size: var(--taille-carte-texte);
-    color: var(--case-claire);
-    text-align: center;
-    padding: 4px;
-}
-
-/* Zone centrale : annonces, échiquier, mains */
+/* Zone centrale : annonces, rangée [cartes + échiquier], mains */
 .zone-plateau {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-    width: min(72vw, 560px);
+    gap: 12px;
+    width: min(95vw, 720px);
 }
 
 .bandeau-infos-jeu {
@@ -167,6 +120,63 @@ body {
 .message-statut.alerte {
     background-color: var(--alerte-echec);
     color: var(--texte-clair);
+}
+
+/* Alignement central vertical du bloc cartes avec le centre de l'échiquier */
+.rangee-jeu-centree {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+}
+
+.colonne-cartes-cote {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 132px;
+    flex-shrink: 0;
+}
+
+.zone-pioche,
+.zone-defausse-conteneur {
+    background-color: var(--fond-panneau);
+    border: 1px solid var(--bordure-echiquier);
+    border-radius: 6px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 6px;
+}
+
+.zone-defausse {
+    width: calc(var(--largeur-carte) + 14px);
+    height: calc(var(--hauteur-carte) + 14px);
+    border: 2px dashed var(--case-claire);
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.25);
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.zone-defausse.survolee {
+    background-color: var(--surbrillance-selection);
+    border-style: solid;
+}
+
+.indice-defausse {
+    font-size: var(--taille-carte-texte);
+    color: var(--case-claire);
+    text-align: center;
+    padding: 4px;
 }
 
 .conteneur-echiquier {
@@ -316,12 +326,19 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+    animation: pulsation-pioche 1.4s infinite ease-in-out;
 }
 
 .carte-pioche:disabled {
     opacity: 0.45;
     cursor: default;
     box-shadow: none;
+    animation: none;
+}
+
+@keyframes pulsation-pioche {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
 }
 
 .carte-pioche svg {
