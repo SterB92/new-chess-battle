@@ -392,6 +392,24 @@ body {
     font-size: 1.05rem;
 }
 
+.carte-icone {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.liste-cartes-main .carte-icone {
+    width: 24px;
+    height: 24px;
+}
+
+.carte-icone svg {
+    width: 100%;
+    height: 100%;
+}
+
 .carte-libelle {
     font-size: var(--taille-carte-texte);
     line-height: 1.1;
