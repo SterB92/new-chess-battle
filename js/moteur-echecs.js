@@ -1,6 +1,14 @@
 /* Règles officielles des échecs, effets des cartes et annonces en français */
 class MoteurEchecs {
     constructor() {
+        this.nomsTypes = {
+            pion: { nom: 'pion', feminin: false },
+            tour: { nom: 'tour', feminin: true },
+            cavalier: { nom: 'cavalier', feminin: false },
+            fou: { nom: 'fou', feminin: false },
+            dame: { nom: 'dame', feminin: true },
+            roi: { nom: 'roi', feminin: false }
+        };
         this.reinitialiser();
     }
 
@@ -47,9 +55,7 @@ class MoteurEchecs {
         for (let l = 0; l < 8; l++) {
             for (let c = 0; c < 8; c++) {
                 const p = plateau[l][c];
-                if (p && p.type === 'roi' && p.couleur === couleur) {
-                    return { l, c };
-                }
+                if (p && p.type === 'roi' && p.couleur === couleur) return { l, c };
             }
         }
         return null;
@@ -274,17 +280,9 @@ class MoteurEchecs {
     }
 
     nomPieceFrancais(type, couleur, avecMajuscule = false) {
-        const noms = {
-            pion: { m: 'pion', f: false },
-            tour: { m: 'tour', f: true },
-            cavalier: { m: 'cavalier', f: false },
-            fou: { m: 'fou', f: false },
-            dame: { m: 'dame', f: true },
-            roi: { m: 'roi', f: false }
-        };
-        const info = noms[type];
-        const adj = couleur === 'blanc' ? (info.f ? 'blanche' : 'blanc') : (info.f ? 'noire' : 'noir');
-        const texte = `${info.m} ${adj}`;
+        const info = this.nomsTypes[type];
+        const adj = couleur === 'blanc' ? (info.feminin ? 'blanche' : 'blanc') : (info.feminin ? 'noire' : 'noir');
+        const texte = `${info.nom} ${adj}`;
         return avecMajuscule ? texte.charAt(0).toUpperCase() + texte.slice(1) : texte;
     }
 
@@ -297,6 +295,20 @@ class MoteurEchecs {
 
     activerRejouerCoup() {
         this.coupSupplementaire = true;
+    }
+
+    construireReponseEffetCarte(couleurJoueur, messageCentre) {
+        const enEchecJoueur = this.estEnEchec(this.plateau, couleurJoueur);
+        const nomJoueurMaj = couleurJoueur === 'blanc' ? 'Blancs' : 'Noirs';
+        const nomJoueurPl = couleurJoueur === 'blanc' ? 'les Blancs' : 'les Noirs';
+        return {
+            messageCentre,
+            descriptionAction: messageCentre,
+            estAlerte: enEchecJoueur,
+            statutMessage: enEchecJoueur
+                ? `Échec au roi pour ${nomJoueurPl} !`
+                : `Tour des ${nomJoueurMaj} - Déplacez maintenant une pièce d'échecs`
+        };
     }
 
     evaluerEtatApresAction(couleurActuelle, descriptionAction, conserveTour = false) {
@@ -329,8 +341,7 @@ class MoteurEchecs {
 
         if (conserveTour) {
             const enEchecJoueur = this.estEnEchec(this.plateau, couleurActuelle);
-            const peutJouerJoueur = this.aUnCoupLegal(couleurActuelle);
-            if (!peutJouerJoueur) {
+            if (!this.aUnCoupLegal(couleurActuelle)) {
                 this.tour = adversaire;
                 return this.evaluerEtatApresAction(couleurActuelle, descriptionAction, false);
             }
@@ -370,14 +381,7 @@ class MoteurEchecs {
         }
 
         if (cibles.length === 0) {
-            const msgVide = "Aucune pièce adverse supprimable sur le plateau";
-            return {
-                pieceSupprimee: null,
-                messageCentre: msgVide,
-                descriptionAction: msgVide,
-                estAlerte: this.estEnEchec(this.plateau, couleurJoueur),
-                statutMessage: `Tour des ${couleurJoueur === 'blanc' ? 'Blancs' : 'Noirs'} - Déplacez maintenant une pièce d'échecs`
-            };
+            return this.construireReponseEffetCarte(couleurJoueur, "Aucune pièce adverse supprimable sur le plateau");
         }
 
         const choix = cibles[Math.floor(Math.random() * cibles.length)];
@@ -393,39 +397,18 @@ class MoteurEchecs {
             this.capturesParNoirs.push(choix.piece);
         }
 
-        const nomsTypes = {
-            pion: 'pion',
-            tour: 'tour',
-            cavalier: 'cavalier',
-            fou: 'fou',
-            dame: 'dame',
-            roi: 'roi'
-        };
-        const nomType = nomsTypes[choix.piece.type];
+        const nomType = this.nomsTypes[choix.piece.type].nom;
         const couleurAdverseTexte = adversaire === 'blanc' ? 'blanc' : 'noir';
         const caseCoord = this.formaterCaseMajuscule(choix.l, choix.c);
-        const messageCentre = `La pièce ${nomType} de couleur ${couleurAdverseTexte} sur la case ${caseCoord} a été enlevée`;
-
-        const enEchecJoueur = this.estEnEchec(this.plateau, couleurJoueur);
-        const nomJoueurPl = couleurJoueur === 'blanc' ? 'les Blancs' : 'les Noirs';
-
-        return {
-            pieceSupprimee: choix.piece,
-            messageCentre,
-            descriptionAction: messageCentre,
-            estAlerte: enEchecJoueur,
-            statutMessage: enEchecJoueur
-                ? `Échec au roi pour ${nomJoueurPl} !`
-                : `Tour des ${couleurJoueur === 'blanc' ? 'Blancs' : 'Noirs'} - Déplacez maintenant une pièce d'échecs`
-        };
+        return this.construireReponseEffetCarte(
+            couleurJoueur,
+            `La pièce ${nomType} de couleur ${couleurAdverseTexte} sur la case ${caseCoord} a été enlevée`
+        );
     }
 
     teleporterPieceAdverseAleatoire(couleurJoueur) {
         if (this.partieTerminee) return null;
         const adversaire = couleurJoueur === 'blanc' ? 'noir' : 'blanc';
-        const nomJoueurMaj = couleurJoueur === 'blanc' ? 'Blancs' : 'Noirs';
-        const nomJoueurPl = couleurJoueur === 'blanc' ? 'les Blancs' : 'les Noirs';
-
         const piecesAdverses = [];
         const casesVides = [];
 
@@ -441,33 +424,17 @@ class MoteurEchecs {
         }
 
         if (piecesAdverses.length === 0 || casesVides.length === 0) {
-            const msgImpossible = "Aucune téléportation possible sur le plateau";
-            const enEchec = this.estEnEchec(this.plateau, couleurJoueur);
-            return {
-                pieceTeleportee: null,
-                messageCentre: msgImpossible,
-                descriptionAction: msgImpossible,
-                estAlerte: enEchec,
-                statutMessage: enEchec
-                    ? `Échec au roi pour ${nomJoueurPl} !`
-                    : `Tour des ${nomJoueurMaj} - Déplacez maintenant une pièce d'échecs`
-            };
+            return this.construireReponseEffetCarte(couleurJoueur, "Aucune téléportation possible sur le plateau");
         }
 
         const choixPiece = piecesAdverses[Math.floor(Math.random() * piecesAdverses.length)];
-        const choixCase = casesVides[Math.floor(Math.random() * casesVides.length)];
-
+        let candidates = casesVides;
         if (choixPiece.piece.type === 'pion') {
             const lignePromotion = adversaire === 'blanc' ? 0 : 7;
-            if (choixCase.l === lignePromotion) {
-                const autresCases = casesVides.filter(cs => cs.l !== lignePromotion);
-                if (autresCases.length > 0) {
-                    const remplacement = autresCases[Math.floor(Math.random() * autresCases.length)];
-                    choixCase.l = remplacement.l;
-                    choixCase.c = remplacement.c;
-                }
-            }
+            const sansPromotion = casesVides.filter(cs => cs.l !== lignePromotion);
+            if (sansPromotion.length > 0) candidates = sansPromotion;
         }
+        const choixCase = candidates[Math.floor(Math.random() * candidates.length)];
 
         this.plateau[choixPiece.l][choixPiece.c] = null;
         this.plateau[choixCase.l][choixCase.c] = choixPiece.piece;
@@ -476,30 +443,13 @@ class MoteurEchecs {
             this.retirerDroitsRoqueTour(adversaire, choixPiece.l, choixPiece.c);
         }
 
-        const nomsTypes = {
-            pion: 'pion',
-            tour: 'tour',
-            cavalier: 'cavalier',
-            fou: 'fou',
-            dame: 'dame',
-            roi: 'roi'
-        };
-        const nomType = nomsTypes[choixPiece.piece.type];
+        const nomType = this.nomsTypes[choixPiece.piece.type].nom;
         const caseDepart = this.formaterCaseMajuscule(choixPiece.l, choixPiece.c);
         const caseArrivee = this.formaterCaseMajuscule(choixCase.l, choixCase.c);
-        const messageCentre = `La pièce ${nomType} a été téléportée de la case ${caseDepart} à la case ${caseArrivee}`;
-
-        const enEchecJoueur = this.estEnEchec(this.plateau, couleurJoueur);
-
-        return {
-            pieceTeleportee: choixPiece.piece,
-            messageCentre,
-            descriptionAction: messageCentre,
-            estAlerte: enEchecJoueur,
-            statutMessage: enEchecJoueur
-                ? `Échec au roi pour ${nomJoueurPl} !`
-                : `Tour des ${nomJoueurMaj} - Déplacez maintenant une pièce d'échecs`
-        };
+        return this.construireReponseEffetCarte(
+            couleurJoueur,
+            `La pièce ${nomType} a été téléportée de la case ${caseDepart} à la case ${caseArrivee}`
+        );
     }
 
     trouverColonneOrigineParDefaut(type, couleur) {
@@ -525,21 +475,9 @@ class MoteurEchecs {
     ressusciterPieceAleatoire(couleurJoueur) {
         if (this.partieTerminee) return null;
         const listeCaptures = couleurJoueur === 'blanc' ? this.capturesParNoirs : this.capturesParBlancs;
-        const nomJoueurMaj = couleurJoueur === 'blanc' ? 'Blancs' : 'Noirs';
-        const nomJoueurPl = couleurJoueur === 'blanc' ? 'les Blancs' : 'les Noirs';
 
         if (listeCaptures.length === 0) {
-            const msgVide = "Aucune pièce prise à ressusciter";
-            const enEchec = this.estEnEchec(this.plateau, couleurJoueur);
-            return {
-                pieceRessuscitee: null,
-                messageCentre: msgVide,
-                descriptionAction: msgVide,
-                estAlerte: enEchec,
-                statutMessage: enEchec
-                    ? `Échec au roi pour ${nomJoueurPl} !`
-                    : `Tour des ${nomJoueurMaj} - Déplacez maintenant une pièce d'échecs`
-            };
+            return this.construireReponseEffetCarte(couleurJoueur, "Aucune pièce prise à ressusciter");
         }
 
         const indexAleatoire = Math.floor(Math.random() * listeCaptures.length);
@@ -570,45 +508,18 @@ class MoteurEchecs {
         }
 
         if (colLibre === -1) {
-            const msgLignePleine = "Impossible de ressusciter : la ligne d'origine est complète";
-            const enEchec = this.estEnEchec(this.plateau, couleurJoueur);
-            return {
-                pieceRessuscitee: null,
-                messageCentre: msgLignePleine,
-                descriptionAction: msgLignePleine,
-                estAlerte: enEchec,
-                statutMessage: enEchec
-                    ? `Échec au roi pour ${nomJoueurPl} !`
-                    : `Tour des ${nomJoueurMaj} - Déplacez maintenant une pièce d'échecs`
-            };
+            return this.construireReponseEffetCarte(couleurJoueur, "Impossible de ressusciter : la ligne d'origine est complète");
         }
 
         listeCaptures.splice(indexAleatoire, 1);
         this.plateau[ligne][colLibre] = piece;
 
-        const nomsTypes = {
-            pion: 'pion',
-            tour: 'tour',
-            cavalier: 'cavalier',
-            fou: 'fou',
-            dame: 'dame',
-            roi: 'roi'
-        };
-        const nomType = nomsTypes[piece.type];
+        const nomType = this.nomsTypes[piece.type].nom;
         const caseCoord = this.formaterCaseMajuscule(ligne, colLibre);
-        const messageCentre = `La pièce ${nomType} a été ressuscitée et a été remise sur l'échiquier en case ${caseCoord}`;
-
-        const enEchecJoueur = this.estEnEchec(this.plateau, couleurJoueur);
-
-        return {
-            pieceRessuscitee: piece,
-            messageCentre,
-            descriptionAction: messageCentre,
-            estAlerte: enEchecJoueur,
-            statutMessage: enEchecJoueur
-                ? `Échec au roi pour ${nomJoueurPl} !`
-                : `Tour des ${nomJoueurMaj} - Déplacez maintenant une pièce d'échecs`
-        };
+        return this.construireReponseEffetCarte(
+            couleurJoueur,
+            `La pièce ${nomType} a été ressuscitée et a été remise sur l'échiquier en case ${caseCoord}`
+        );
     }
 
     executerCoup(lOrig, cOrig, lDest, cDest, typePromotion = 'dame') {
