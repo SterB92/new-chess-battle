@@ -3,102 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NewChessBattle - Variante Cartes</title>
+    <title>NewChessBattle - Jeu d'échecs</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 45 45'%3E%3Cpath d='M9 39h27v-3H9v3zm3-3v-4h21v4H12zm-1-22V9h4v2h5V9h5v2h5V9h4v5l-3 3v12l3 3v4H11v-4l3-3V17l-3-3z' fill='%231a0d06' stroke='%23f5f0e1' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="css/variables.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <header class="bandeau-annonce">
-        <div class="conteneur-entete">
+        <div class="ligne-titre">
             <h1 class="titre-jeu">NewChessBattle</h1>
-            <button id="btn-regles" class="bouton-regles" type="button">
-                Règles
-            </button>
+            <button id="btn-regles" class="bouton-regles" type="button">Règles</button>
         </div>
     </header>
 
     <main class="zone-principale">
-        <!-- Haut : pièces capturées côte à côte (Blancs à gauche, Noirs à droite) -->
-        <aside class="panneau-captures" aria-label="Pièces capturées">
-            <div class="bloc-capture bloc-capture-blancs">
+        <!-- Ligne du haut : pièces capturées -->
+        <section class="panneau-captures" aria-label="Pièces capturées">
+            <div class="bloc-capture bloc-capture-blanc">
                 <h2>Prises par les Blancs</h2>
                 <div id="captures-par-blancs" class="liste-pieces-prises"></div>
             </div>
-            <div class="bloc-capture bloc-capture-noirs">
+            <div class="bloc-capture bloc-capture-noir">
                 <h2>Prises par les Noirs</h2>
                 <div id="captures-par-noirs" class="liste-pieces-prises"></div>
             </div>
-        </aside>
+        </section>
 
-        <!-- Zone centrale : infos au-dessus, puis ligne [cartes à gauche + échiquier] centrée -->
-        <section class="zone-plateau">
-            <div class="bandeau-infos-jeu">
-                <div id="journal-action" class="journal-action" role="log" aria-live="polite">
-                    Début de la partie
+        <!-- Ligne centrale : cartes à gauche et échiquier centré -->
+        <section class="ligne-jeu">
+            <aside class="colonne-cartes-laterale" aria-label="Pioche et défausse">
+                <div class="bloc-pioche">
+                    <h2>Pioche (<span id="compteur-pioche">25</span>)</h2>
+                    <button id="btn-pioche" class="carte-pioche" type="button" aria-label="Piocher une carte"></button>
+                    <p id="info-pioche" class="info-pioche">Pioche obligatoire</p>
                 </div>
-                <div id="message-statut" class="message-statut" role="status">
-                    Tour des Blancs - Piochez obligatoirement une carte
+
+                <div class="bloc-defausse">
+                    <h2>Carte jouée</h2>
+                    <div id="zone-defausse" class="zone-defausse" aria-label="Emplacement de la carte jouée">
+                        <span class="indice-defausse">Glissez une carte ici</span>
+                    </div>
                 </div>
-            </div>
+            </aside>
 
-            <div class="rangee-jeu-centree">
-                <!-- Colonne gauche centrée verticalement avec l'échiquier -->
-                <aside class="colonne-cartes-cote" aria-label="Pioche et carte jouée">
-                    <div class="zone-pioche">
-                        <h2>Pioche (<span id="compteur-pioche">25</span>)</h2>
-                        <button id="btn-pioche" class="carte-pioche" type="button" aria-label="Piocher une carte"></button>
-                        <p id="info-pioche" class="info-pioche">Appuyez pour piocher</p>
+            <section class="zone-plateau">
+                <div class="bandeau-infos-jeu">
+                    <div id="journal-action" class="journal-action">
+                        Début de la partie
                     </div>
-
-                    <div class="zone-defausse-conteneur">
-                        <h2>Carte jouée</h2>
-                        <div id="zone-defausse" class="zone-defausse" aria-label="Emplacement de carte jouée">
-                            <span class="indice-defausse">Glissez une carte ici</span>
-                        </div>
+                    <div id="message-statut" class="message-statut" role="status">
+                        Tour des Blancs - Piochez obligatoirement une carte
                     </div>
-                </aside>
+                </div>
 
                 <div class="conteneur-echiquier">
                     <div id="echiquier" class="echiquier" aria-label="Échiquier"></div>
-                    <!-- Aperçu centré au milieu de l'échiquier pendant l'appui maintenu -->
-                    <div id="apercu-carte" class="apercu-carte cache" aria-live="polite">
+                    <div id="apercu-carte" class="apercu-carte cache" role="status" aria-live="polite">
                         <div class="apercu-carte-titre">Action de la carte</div>
                         <div id="apercu-carte-texte" class="apercu-carte-texte"></div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Cartes en main sous le plateau (Blancs à gauche, Noirs à droite) -->
-            <div class="zone-mains-joueurs">
-                <div id="bloc-main-blanc" class="bloc-main bloc-main-blanc actif">
-                    <h3>Main des Blancs (<span id="compteur-cartes-blanc">0</span>/5)</h3>
-                    <div id="main-blanc" class="liste-cartes-main"></div>
+                <!-- Mains des joueurs sous l'échiquier -->
+                <div class="mains-joueurs">
+                    <div id="bloc-main-blanc" class="bloc-main bloc-main-blanc actif">
+                        <h2>Main des Blancs (<span id="compteur-cartes-blanc">0</span>/5)</h2>
+                        <div id="main-blanc" class="liste-cartes-main"></div>
+                    </div>
+                    <div id="bloc-main-noir" class="bloc-main bloc-main-noir">
+                        <h2>Main des Noirs (<span id="compteur-cartes-noir">0</span>/5)</h2>
+                        <div id="main-noir" class="liste-cartes-main"></div>
+                    </div>
                 </div>
-                <div id="bloc-main-noir" class="bloc-main bloc-main-noir">
-                    <h3>Main des Noirs (<span id="compteur-cartes-noir">0</span>/5)</h3>
-                    <div id="main-noir" class="liste-cartes-main"></div>
-                </div>
-            </div>
+            </section>
         </section>
 
-        <!-- Bas : bouton nouvelle partie -->
-        <aside class="panneau-controles">
+        <!-- Bouton de nouvelle partie -->
+        <div class="panneau-controles">
             <button id="btn-reinitialiser" class="bouton-action" type="button">
                 Nouvelle partie
             </button>
-        </aside>
-    </main>
-
-    <!-- Fenêtre centrée des règles du jeu -->
-    <div id="modale-regles" class="modale-promotion cache" role="dialog" aria-modal="true" aria-labelledby="titre-modale-regles">
-        <div class="contenu-modale-regles">
-            <div class="entete-modale-regles">
-                <h2 id="titre-modale-regles">Règles de NewChessBattle</h2>
-                <button id="btn-fermer-regles" class="bouton-fermer-regles" type="button" aria-label="Fermer les règles">Fermer</button>
-            </div>
-            <div id="corps-regles" class="corps-regles"></div>
         </div>
-    </div>
+    </main>
 
     <!-- Fenêtre de choix pour la promotion d'un pion -->
     <div id="modale-promotion" class="modale-promotion cache" role="dialog" aria-modal="true">
@@ -108,10 +94,21 @@
         </div>
     </div>
 
+    <!-- Fenêtre des règles du jeu -->
+    <div id="modale-regles" class="modale-regles cache" role="dialog" aria-modal="true" aria-labelledby="titre-regles">
+        <div class="contenu-modale-regles">
+            <div class="entete-modale-regles">
+                <h2 id="titre-regles">Règles de NewChessBattle</h2>
+                <button id="btn-fermer-regles" class="bouton-fermer" type="button" aria-label="Fermer les règles">Fermer</button>
+            </div>
+            <div id="corps-regles" class="corps-modale-regles"></div>
+        </div>
+    </div>
+
     <script src="js/pieces-svg.js"></script>
-    <script src="js/regles.js"></script>
     <script src="js/catalogue-cartes.js"></script>
     <script src="js/cartes.js"></script>
+    <script src="js/regles.js"></script>
     <script src="js/moteur-echecs.js"></script>
     <script src="js/interface.js"></script>
 </body>
