@@ -420,6 +420,88 @@ class MoteurEchecs {
         };
     }
 
+    teleporterPieceAdverseAleatoire(couleurJoueur) {
+        if (this.partieTerminee) return null;
+        const adversaire = couleurJoueur === 'blanc' ? 'noir' : 'blanc';
+        const nomJoueurMaj = couleurJoueur === 'blanc' ? 'Blancs' : 'Noirs';
+        const nomJoueurPl = couleurJoueur === 'blanc' ? 'les Blancs' : 'les Noirs';
+
+        const piecesAdverses = [];
+        const casesVides = [];
+
+        for (let l = 0; l < 8; l++) {
+            for (let c = 0; c < 8; c++) {
+                const p = this.plateau[l][c];
+                if (!p) {
+                    casesVides.push({ l, c });
+                } else if (p.couleur === adversaire && p.type !== 'roi') {
+                    piecesAdverses.push({ l, c, piece: p });
+                }
+            }
+        }
+
+        if (piecesAdverses.length === 0 || casesVides.length === 0) {
+            const msgImpossible = "Aucune téléportation possible sur le plateau";
+            const enEchec = this.estEnEchec(this.plateau, couleurJoueur);
+            return {
+                pieceTeleportee: null,
+                messageCentre: msgImpossible,
+                descriptionAction: msgImpossible,
+                estAlerte: enEchec,
+                statutMessage: enEchec
+                    ? `Échec au roi pour ${nomJoueurPl} !`
+                    : `Tour des ${nomJoueurMaj} - Déplacez maintenant une pièce d'échecs`
+            };
+        }
+
+        const choixPiece = piecesAdverses[Math.floor(Math.random() * piecesAdverses.length)];
+        const choixCase = casesVides[Math.floor(Math.random() * casesVides.length)];
+
+        if (choixPiece.piece.type === 'pion') {
+            const lignePromotion = adversaire === 'blanc' ? 0 : 7;
+            if (choixCase.l === lignePromotion) {
+                const autresCases = casesVides.filter(cs => cs.l !== lignePromotion);
+                if (autresCases.length > 0) {
+                    const remplacement = autresCases[Math.floor(Math.random() * autresCases.length)];
+                    choixCase.l = remplacement.l;
+                    choixCase.c = remplacement.c;
+                }
+            }
+        }
+
+        this.plateau[choixPiece.l][choixPiece.c] = null;
+        this.plateau[choixCase.l][choixCase.c] = choixPiece.piece;
+
+        if (choixPiece.piece.type === 'tour') {
+            this.retirerDroitsRoqueTour(adversaire, choixPiece.l, choixPiece.c);
+        }
+
+        const nomsTypes = {
+            pion: 'pion',
+            tour: 'tour',
+            cavalier: 'cavalier',
+            fou: 'fou',
+            dame: 'dame',
+            roi: 'roi'
+        };
+        const nomType = nomsTypes[choixPiece.piece.type];
+        const caseDepart = this.formaterCaseMajuscule(choixPiece.l, choixPiece.c);
+        const caseArrivee = this.formaterCaseMajuscule(choixCase.l, choixCase.c);
+        const messageCentre = `La pièce ${nomType} a été téléportée de la case ${caseDepart} à la case ${caseArrivee}`;
+
+        const enEchecJoueur = this.estEnEchec(this.plateau, couleurJoueur);
+
+        return {
+            pieceTeleportee: choixPiece.piece,
+            messageCentre,
+            descriptionAction: messageCentre,
+            estAlerte: enEchecJoueur,
+            statutMessage: enEchecJoueur
+                ? `Échec au roi pour ${nomJoueurPl} !`
+                : `Tour des ${nomJoueurMaj} - Déplacez maintenant une pièce d'échecs`
+        };
+    }
+
     trouverColonneOrigineParDefaut(type, couleur) {
         const colonnesParType = {
             pion: [0, 1, 2, 3, 4, 5, 6, 7],

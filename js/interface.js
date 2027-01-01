@@ -203,20 +203,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* Application de l'effet spécial d'une carte jouée */
     function appliquerEffetCarte(carteJouee) {
-        if (carteJouee.action === 'suppressionAleatoire') {
-            const resultat = moteur.supprimerPieceAdverseAleatoire(moteur.tour);
-            if (resultat) {
-                elJournal.textContent = resultat.descriptionAction;
-                elStatut.textContent = resultat.statutMessage;
-                elStatut.classList.toggle('alerte', resultat.estAlerte);
-                afficherTout();
-                afficherFenetreCentre('Action effectuée', resultat.messageCentre, 3500);
-            }
-            return;
-        }
+        const actionsPlateau = {
+            suppressionAleatoire: () => moteur.supprimerPieceAdverseAleatoire(moteur.tour),
+            ressusciterPiece: () => moteur.ressusciterPieceAleatoire(moteur.tour),
+            teleportationAdverse: () => moteur.teleporterPieceAdverseAleatoire(moteur.tour)
+        };
 
-        if (carteJouee.action === 'ressusciterPiece') {
-            const resultat = moteur.ressusciterPieceAleatoire(moteur.tour);
+        if (actionsPlateau[carteJouee.action]) {
+            const resultat = actionsPlateau[carteJouee.action]();
             if (resultat) {
                 elJournal.textContent = resultat.descriptionAction;
                 elStatut.textContent = resultat.statutMessage;

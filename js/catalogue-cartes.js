@@ -17,6 +17,10 @@ const CatalogueCartes = (() => {
             <path d="M13 18h10M15 16.5v3M18 16.5v3M21 16.5v3" stroke="#2e4d14" stroke-width="1.5" stroke-linecap="round"/>
             <path d="M12 22v10h12V22" fill="#5d4037" stroke="#2e1d18" stroke-width="1.6"/>
             <path d="M12 24H5v3h7M24 24h7v3h-7" fill="#689f38" stroke="#2e4d14" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>`,
+        teleportation: `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="18" r="13" fill="none" stroke="#7b1fa2" stroke-width="3" stroke-dasharray="5 3"/>
+            <path d="M11 23L25 11M25 11H17M25 11V19" fill="none" stroke="#7b1fa2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`
     };
 
@@ -32,6 +36,10 @@ const CatalogueCartes = (() => {
         ressusciterPiece: {
             icone: 'zombie',
             description: "Résurrection aléatoire d’une de vos pièces déjà prises"
+        },
+        teleportationAdverse: {
+            icone: 'teleportation',
+            description: "Téléporte aléatoirement une pièce de l'adversaire sur une autre case de l'échiquier"
         }
     };
 
@@ -47,13 +55,13 @@ const CatalogueCartes = (() => {
         8:  { action: 'rejouerCoup' },
         9:  { action: 'ressusciterPiece' },
         10: { action: 'suppressionAleatoire' },
-        11: { action: null },
+        11: { action: 'teleportationAdverse' },
         12: { action: null },
         13: { action: 'suppressionAleatoire' },
         14: { action: 'rejouerCoup' },
         15: { action: 'ressusciterPiece' },
         16: { action: 'suppressionAleatoire' },
-        17: { action: null },
+        17: { action: 'teleportationAdverse' },
         18: { action: 'ressusciterPiece' },
         19: { action: 'suppressionAleatoire' },
         20: { action: 'rejouerCoup' },
@@ -61,7 +69,7 @@ const CatalogueCartes = (() => {
         22: { action: 'suppressionAleatoire' },
         23: { action: 'rejouerCoup' },
         24: { action: 'ressusciterPiece' },
-        25: { action: null }
+        25: { action: 'teleportationAdverse' }
     };
 
     function obtenirCarte(numero) {
