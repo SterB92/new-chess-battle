@@ -21,6 +21,15 @@ const CatalogueCartes = (() => {
         teleportation: `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
             <circle cx="18" cy="18" r="13" fill="none" stroke="#7b1fa2" stroke-width="3" stroke-dasharray="5 3"/>
             <path d="M11 23L25 11M25 11H17M25 11V19" fill="none" stroke="#7b1fa2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+        echangePosition: `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 13H29M29 13L23 7M29 13L23 19" fill="none" stroke="#ef6c00" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M29 24H7M7 24L13 18M7 24L13 30" fill="none" stroke="#ef6c00" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+        masqueVert: `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 13C10 10 26 10 31 13L29 22C25 25 21 23 18 20C15 23 11 25 7 22L5 13Z" fill="#2e7d32" stroke="#1b5e20" stroke-width="1.8" stroke-linejoin="round"/>
+            <ellipse cx="12.5" cy="17" rx="3" ry="1.8" fill="#f5f0e1"/>
+            <ellipse cx="23.5" cy="17" rx="3" ry="1.8" fill="#f5f0e1"/>
         </svg>`
     };
 
@@ -40,6 +49,14 @@ const CatalogueCartes = (() => {
         teleportationAdverse: {
             icone: 'teleportation',
             description: "Téléporte aléatoirement une pièce de l'adversaire sur une autre case de l'échiquier"
+        },
+        echangePosition: {
+            icone: 'echangePosition',
+            description: "Échange aléatoirement la position de deux de vos pièces sur l'échiquier"
+        },
+        volCarte: {
+            icone: 'masqueVert',
+            description: "Vole aléatoirement une carte dans la main de votre adversaire"
         }
     };
 
@@ -49,14 +66,14 @@ const CatalogueCartes = (() => {
         2:  { action: 'rejouerCoup' },
         3:  { action: 'ressusciterPiece' },
         4:  { action: 'suppressionAleatoire' },
-        5:  { action: null },
-        6:  { action: null },
+        5:  { action: 'echangePosition' },
+        6:  { action: 'echangePosition' },
         7:  { action: 'suppressionAleatoire' },
         8:  { action: 'rejouerCoup' },
         9:  { action: 'ressusciterPiece' },
         10: { action: 'suppressionAleatoire' },
         11: { action: 'teleportationAdverse' },
-        12: { action: null },
+        12: { action: 'volCarte' },
         13: { action: 'suppressionAleatoire' },
         14: { action: 'rejouerCoup' },
         15: { action: 'ressusciterPiece' },
@@ -65,7 +82,7 @@ const CatalogueCartes = (() => {
         18: { action: 'ressusciterPiece' },
         19: { action: 'suppressionAleatoire' },
         20: { action: 'rejouerCoup' },
-        21: { action: null },
+        21: { action: 'echangePosition' },
         22: { action: 'suppressionAleatoire' },
         23: { action: 'rejouerCoup' },
         24: { action: 'ressusciterPiece' },

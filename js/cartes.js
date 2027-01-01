@@ -1,37 +1,33 @@
-/* Gestion du paquet de 25 cartes, du dos illustré, des mains et de la défausse */
+/* Gestion du paquet de 25 cartes, pioche obligatoire et défausse */
 class GestionnaireCartes {
     constructor() {
         this.reinitialiser();
     }
 
     reinitialiser() {
-        this.pioche = this.creerPaquetMelange();
+        const paquet = Array.from({ length: 25 }, (_, index) => CatalogueCartes.obtenirCarte(index + 1));
+        for (let i = paquet.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [paquet[i], paquet[j]] = [paquet[j], paquet[i]];
+        }
+        this.pioche = paquet;
         this.mains = { blanc: [], noir: [] };
         this.carteDefaussee = null;
         this.aPiocheCeTour = false;
         this.aJoueCarteCeTour = false;
     }
 
-    creerPaquetMelange() {
-        const paquet = [];
-        for (let i = 1; i <= 25; i++) {
-            paquet.push(CatalogueCartes.obtenirCarte(i));
-        }
-        for (let i = paquet.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [paquet[i], paquet[j]] = [paquet[j], paquet[i]];
-        }
-        return paquet;
-    }
-
-    peutPiocher(couleur) {
-        if (this.aPiocheCeTour || this.aJoueCarteCeTour) return false;
-        if (this.pioche.length === 0) return false;
-        return this.mains[couleur].length < 5;
+    nouveauTour() {
+        this.aPiocheCeTour = false;
+        this.aJoueCarteCeTour = false;
     }
 
     doitPiocher(couleur) {
-        return this.peutPiocher(couleur);
+        return !this.aPiocheCeTour && !this.aJoueCarteCeTour && this.pioche.length > 0 && this.mains[couleur].length < 5;
+    }
+
+    peutPiocher(couleur) {
+        return this.doitPiocher(couleur);
     }
 
     piocher(couleur) {
@@ -43,13 +39,12 @@ class GestionnaireCartes {
     }
 
     peutJouerCarte(couleur) {
-        if (this.aJoueCarteCeTour) return false;
-        return this.mains[couleur].length === 5;
+        return !this.aJoueCarteCeTour && this.mains[couleur].length === 5;
     }
 
-    jouerCarte(couleur, numeroCarte) {
+    jouerCarte(couleur, numero) {
         if (!this.peutJouerCarte(couleur)) return null;
-        const index = this.mains[couleur].findIndex(c => c.numero === numeroCarte);
+        const index = this.mains[couleur].findIndex(c => c.numero === numero);
         if (index === -1) return null;
         const [carte] = this.mains[couleur].splice(index, 1);
         this.carteDefaussee = carte;
@@ -57,27 +52,58 @@ class GestionnaireCartes {
         return carte;
     }
 
-    nouveauTour() {
-        this.aPiocheCeTour = false;
-        this.aJoueCarteCeTour = false;
+    volerCarteAdversaire(couleurJoueur) {
+        const adversaire = couleurJoueur === 'blanc' ? 'noir' : 'blanc';
+        const mainAdverse = this.mains[adversaire];
+        const mainJoueur = this.mains[couleurJoueur];
+
+        if (mainAdverse.length === 0) {
+            return {
+                carteVolee: null,
+                message: "Aucune carte à voler dans la main de votre adversaire"
+            };
+        }
+
+        if (mainJoueur.length >= 5) {
+            return {
+                carteVolee: null,
+                message: "Votre main est déjà complète (5 cartes maximum)"
+            };
+        }
+
+        const indexAleatoire = Math.floor(Math.random() * mainAdverse.length);
+        const [carteVolee] = mainAdverse.splice(indexAleatoire, 1);
+        mainJoueur.push(carteVolee);
+
+        return {
+            carteVolee,
+            message: `Vous avez volé la carte ${carteVolee.numero} (${carteVolee.texteAction}) à votre adversaire`
+        };
     }
 
     obtenirSvgDosCarte() {
-        return `<svg viewBox="0 0 80 112" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="76" height="108" rx="5" fill="var(--carte-dos-bleu-clair)" stroke="var(--carte-bordure)" stroke-width="2"/>
-            <g transform="translate(16, 28)">
-                <rect x="0" y="0" width="48" height="48" fill="#f0f8ff" stroke="var(--carte-bordure)" stroke-width="1.5"/>
-                <rect x="12" y="0" width="12" height="12" fill="var(--carte-dos-bleu-fonce)"/>
-                <rect x="36" y="0" width="12" height="12" fill="var(--carte-dos-bleu-fonce)"/>
-                <rect x="0" y="12" width="12" height="12" fill="var(--carte-dos-bleu-fonce)"/>
-                <rect x="24" y="12" width="12" height="12" fill="var(--carte-dos-bleu-fonce)"/>
-                <rect x="12" y="24" width="12" height="12" fill="var(--carte-dos-bleu-fonce)"/>
-                <rect x="36" y="24" width="12" height="12" fill="var(--carte-dos-bleu-fonce)"/>
-                <rect x="0" y="36" width="12" height="12" fill="var(--carte-dos-bleu-fonce)"/>
-                <rect x="24" y="36" width="12" height="12" fill="var(--carte-dos-bleu-fonce)"/>
+        return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="56" height="80" rx="5" fill="#90caf9" stroke="#1565c0" stroke-width="2"/>
+            <rect x="7" y="7" width="46" height="70" rx="3" fill="none" stroke="#1565c0" stroke-width="1" stroke-dasharray="3 2"/>
+            <g transform="translate(14, 18)">
+                <rect x="0" y="0" width="8" height="8" fill="#1565c0"/>
+                <rect x="8" y="0" width="8" height="8" fill="#e3f2fd"/>
+                <rect x="16" y="0" width="8" height="8" fill="#1565c0"/>
+                <rect x="24" y="0" width="8" height="8" fill="#e3f2fd"/>
+                <rect x="0" y="8" width="8" height="8" fill="#e3f2fd"/>
+                <rect x="8" y="8" width="8" height="8" fill="#1565c0"/>
+                <rect x="16" y="8" width="8" height="8" fill="#e3f2fd"/>
+                <rect x="24" y="8" width="8" height="8" fill="#1565c0"/>
+                <rect x="0" y="16" width="8" height="8" fill="#1565c0"/>
+                <rect x="8" y="16" width="8" height="8" fill="#e3f2fd"/>
+                <rect x="16" y="16" width="8" height="8" fill="#1565c0"/>
+                <rect x="24" y="16" width="8" height="8" fill="#e3f2fd"/>
+                <rect x="0" y="24" width="8" height="8" fill="#e3f2fd"/>
+                <rect x="8" y="24" width="8" height="8" fill="#1565c0"/>
+                <rect x="16" y="24" width="8" height="8" fill="#e3f2fd"/>
+                <rect x="24" y="24" width="8" height="8" fill="#1565c0"/>
             </g>
-            <path d="M40 9l-2 4h-3l1 3h8l1-3h-3l-2-4zm-5 8h10v2H35v-2z" fill="var(--carte-bordure)"/>
-            <path d="M40 84c-2.5 0-4.5 2-4.5 4.5 0 1.6.8 3 2 3.8-2.5 1-4.5 3.8-4.5 7.7h14c0-3.9-2-6.7-4.5-7.7 1.2-.8 2-2.2 2-3.8 0-2.5-2-4.5-4.5-4.5z" fill="var(--carte-bordure)"/>
+            <path d="M23 68h14v-2H23v2zm2-2v-3h10v3H25zm-1-13v-4h3v2h2v-2h2v2h2v-2h3v4l-2 2v7l2 2v2H24v-2l2-2v-7l-2-2z" fill="#0d47a1"/>
         </svg>`;
     }
 }

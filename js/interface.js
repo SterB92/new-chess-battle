@@ -206,7 +206,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const actionsPlateau = {
             suppressionAleatoire: () => moteur.supprimerPieceAdverseAleatoire(moteur.tour),
             ressusciterPiece: () => moteur.ressusciterPieceAleatoire(moteur.tour),
-            teleportationAdverse: () => moteur.teleporterPieceAdverseAleatoire(moteur.tour)
+            teleportationAdverse: () => moteur.teleporterPieceAdverseAleatoire(moteur.tour),
+            echangePosition: () => moteur.echangerPiecesJoueurAleatoire(moteur.tour)
         };
 
         if (actionsPlateau[carteJouee.action]) {
@@ -218,6 +219,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 afficherTout();
                 afficherFenetreCentre('Action effectuée', resultat.messageCentre, 3500);
             }
+            return;
+        }
+
+        if (carteJouee.action === 'volCarte') {
+            const resultatVol = cartes.volerCarteAdversaire(moteur.tour);
+            const reponse = moteur.construireReponseEffetCarte(moteur.tour, resultatVol.message);
+            elJournal.textContent = reponse.descriptionAction;
+            elStatut.textContent = reponse.statutMessage;
+            elStatut.classList.toggle('alerte', reponse.estAlerte);
+            afficherZoneCartes();
+            afficherFenetreCentre('Action effectuée', reponse.messageCentre, 3500);
             return;
         }
 

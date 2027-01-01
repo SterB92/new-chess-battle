@@ -452,6 +452,54 @@ class MoteurEchecs {
         );
     }
 
+    echangerPiecesJoueurAleatoire(couleurJoueur) {
+        if (this.partieTerminee) return null;
+        const piecesJoueur = [];
+
+        for (let l = 0; l < 8; l++) {
+            for (let c = 0; c < 8; c++) {
+                const p = this.plateau[l][c];
+                if (p && p.couleur === couleurJoueur && p.type !== 'roi') {
+                    piecesJoueur.push({ l, c, piece: p });
+                }
+            }
+        }
+
+        if (piecesJoueur.length < 2) {
+            return this.construireReponseEffetCarte(couleurJoueur, "Pas assez de pièces sur le plateau pour effectuer un échange");
+        }
+
+        const indexA = Math.floor(Math.random() * piecesJoueur.length);
+        const premiere = piecesJoueur.splice(indexA, 1)[0];
+        let candidatesB = piecesJoueur;
+
+        const lignePromotion = couleurJoueur === 'blanc' ? 0 : 7;
+        const sansPromotion = piecesJoueur.filter(item => {
+            if (premiere.piece.type === 'pion' && item.l === lignePromotion) return false;
+            if (item.piece.type === 'pion' && premiere.l === lignePromotion) return false;
+            return true;
+        });
+        if (sansPromotion.length > 0) candidatesB = sansPromotion;
+
+        const seconde = candidatesB[Math.floor(Math.random() * candidatesB.length)];
+
+        this.plateau[premiere.l][premiere.c] = seconde.piece;
+        this.plateau[seconde.l][seconde.c] = premiere.piece;
+
+        if (premiere.piece.type === 'tour') this.retirerDroitsRoqueTour(couleurJoueur, premiere.l, premiere.c);
+        if (seconde.piece.type === 'tour') this.retirerDroitsRoqueTour(couleurJoueur, seconde.l, seconde.c);
+
+        const nomA = this.nomsTypes[premiere.piece.type].nom;
+        const nomB = this.nomsTypes[seconde.piece.type].nom;
+        const caseA = this.formaterCaseMajuscule(premiere.l, premiere.c);
+        const caseB = this.formaterCaseMajuscule(seconde.l, seconde.c);
+
+        return this.construireReponseEffetCarte(
+            couleurJoueur,
+            `Échange aléatoire : votre ${nomA} (case ${caseA}) et votre ${nomB} (case ${caseB}) ont échangé leurs places`
+        );
+    }
+
     trouverColonneOrigineParDefaut(type, couleur) {
         const colonnesParType = {
             pion: [0, 1, 2, 3, 4, 5, 6, 7],
