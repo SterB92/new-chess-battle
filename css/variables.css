@@ -15,12 +15,9 @@
     --piece-marron: #3e2315;
     --piece-marron-contour: #1a0d06;
 
-    /* Couleurs des cartes */
-    --carte-dos-bleu-clair: #7ec8e3;
-    --carte-dos-bleu-fonce: #2b6cb0;
-    --carte-face-fond: #fdfbf7;
-    --carte-face-texte: #2c1e16;
-    --carte-bordure: #1e3a5f;
+    /* Cartes */
+    --carte-fond: #fdfbf7;
+    --carte-bordure: #5c4033;
 
     /* Surbrillance et alertes */
     --surbrillance-selection: rgba(255, 235, 59, 0.45);
@@ -35,15 +32,7 @@
     --taille-statut: 1.15rem;
     --taille-journal: 1.3rem;
     --taille-sous-titre: 0.95rem;
-    --taille-carte-chiffre: 1.45rem;
-    --taille-carte-texte: 0.75rem;
-    --taille-apercu-titre: 1.25rem;
-    --taille-apercu-texte: 1.1rem;
 
     /* Dimensions */
-    --taille-echiquier: min(68vw, 62vh, 560px);
-    --largeur-carte: 76px;
-    --hauteur-carte: 108px;
-    --largeur-carte-main: 48px;
-    --hauteur-carte-main: 70px;
+    --taille-echiquier: min(68vw, 62vh, 540px);
 }

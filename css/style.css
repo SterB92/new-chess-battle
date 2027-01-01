@@ -1,4 +1,4 @@
-/* Mise en page générale, échiquier et système de cartes */
+/* Mise en page générale, échiquier et cartes */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -19,17 +19,17 @@ body {
 
 .bandeau-annonce {
     width: 100%;
-    padding: 10px 20px;
+    padding: 10px 16px;
     background-color: var(--fond-panneau);
     border-bottom: 2px solid var(--bordure-echiquier);
 }
 
-.conteneur-entete {
+.ligne-titre {
     position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 100%;
+    min-height: 36px;
 }
 
 .titre-jeu {
@@ -44,7 +44,7 @@ body {
     background-color: var(--case-foncee);
     color: var(--texte-clair);
     border: 2px solid var(--case-claire);
-    padding: 6px 14px;
+    padding: 5px 14px;
     font-size: var(--taille-sous-titre);
     border-radius: 6px;
     cursor: pointer;
@@ -60,70 +60,59 @@ body {
     flex-direction: column;
     align-items: center;
     gap: 14px;
-    padding: 14px;
+    padding: 14px 12px 24px;
     width: 100%;
-    max-width: 1320px;
+    max-width: 960px;
 }
 
-/* Captures côte à côte */
+/* Ligne du haut : blocs des pièces prises côte à côte */
 .panneau-captures {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
-    width: min(95vw, 720px);
+    width: min(94vw, 560px);
 }
 
 .bloc-capture {
     border-radius: 6px;
-    padding: 8px;
-    min-height: 88px;
+    padding: 8px 10px;
+    min-height: 76px;
     min-width: 0;
 }
 
-/* Prises par les Noirs (pièces blanches prises) sur fond marron foncé */
-.bloc-capture-noirs {
-    background-color: var(--piece-marron);
-    border: 2px solid var(--piece-ecru);
-    color: var(--piece-ecru);
-}
-
-.bloc-capture-noirs h2 {
-    color: var(--piece-ecru);
-    border-bottom: 1px solid var(--case-claire);
-}
-
-/* Prises par les Blancs (pièces noires prises) sur fond écru */
-.bloc-capture-blancs {
-    background-color: var(--piece-ecru);
-    border: 2px solid var(--piece-marron);
-    color: var(--piece-marron);
-}
-
-.bloc-capture-blancs h2 {
-    color: var(--piece-marron);
-    border-bottom: 1px solid var(--case-foncee);
-}
-
-.bloc-capture h2,
-.zone-defausse-conteneur h2,
-.zone-pioche h2 {
+.bloc-capture h2 {
     font-size: var(--taille-sous-titre);
-    padding-bottom: 5px;
-    margin-bottom: 8px;
-    text-align: center;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
     white-space: nowrap;
 }
 
-.zone-defausse-conteneur h2,
-.zone-pioche h2 {
+.bloc-capture-blanc {
+    background-color: var(--piece-ecru);
+    border: 2px solid var(--piece-ecru-contour);
+    color: var(--piece-marron);
+}
+
+.bloc-capture-blanc h2 {
     border-bottom: 1px solid var(--case-foncee);
-    color: var(--case-claire);
+    color: var(--piece-marron);
+}
+
+.bloc-capture-noir {
+    background-color: var(--piece-marron);
+    border: 2px solid var(--case-claire);
+    color: var(--piece-ecru);
+}
+
+.bloc-capture-noir h2 {
+    border-bottom: 1px solid var(--case-claire);
+    color: var(--piece-ecru);
 }
 
 .liste-pieces-prises {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 3px;
 }
 
 .liste-pieces-prises svg {
@@ -131,26 +120,126 @@ body {
     height: 24px;
 }
 
-/* Zone centrale : annonces, rangée [cartes + échiquier], mains */
+/* Ligne centrale : cartes à gauche alignées sur le centre du plateau */
+.ligne-jeu {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+}
+
+.colonne-cartes-laterale {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 104px;
+    flex-shrink: 0;
+}
+
+.bloc-pioche,
+.bloc-defausse {
+    background-color: var(--fond-panneau);
+    border: 1px solid var(--bordure-echiquier);
+    border-radius: 6px;
+    padding: 8px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.bloc-pioche h2,
+.bloc-defausse h2 {
+    font-size: 0.85rem;
+    color: var(--case-claire);
+    margin-bottom: 6px;
+    text-align: center;
+}
+
+.carte-pioche {
+    width: 60px;
+    height: 84px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: transform 0.12s ease;
+}
+
+.carte-pioche:not(:disabled) {
+    box-shadow: 0 0 10px rgba(144, 202, 249, 0.75);
+}
+
+.carte-pioche:not(:disabled):hover {
+    transform: scale(1.05);
+}
+
+.carte-pioche:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.carte-pioche svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.info-pioche {
+    font-size: 0.72rem;
+    color: var(--case-claire);
+    text-align: center;
+    margin-top: 5px;
+    line-height: 1.2;
+}
+
+.zone-defausse {
+    width: 72px;
+    height: 98px;
+    border: 2px dashed var(--case-claire);
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 4px;
+    text-align: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.zone-defausse.survolee {
+    background-color: rgba(255, 235, 59, 0.25);
+    border-color: #ffeb3b;
+}
+
+.indice-defausse {
+    font-size: 0.7rem;
+    color: var(--case-claire);
+    line-height: 1.2;
+}
+
+/* Zone centrale : annonces, échiquier et mains des joueurs */
 .zone-plateau {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    width: min(95vw, 720px);
+    gap: 10px;
 }
 
 .bandeau-infos-jeu {
-    width: 100%;
+    width: calc(var(--taille-echiquier) + 20px);
     background-color: var(--fond-panneau);
     border: 1px solid var(--bordure-echiquier);
     border-radius: 6px;
     padding: 8px 12px;
+    text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    text-align: center;
 }
 
 .journal-action {
@@ -163,71 +252,14 @@ body {
 .message-statut {
     font-size: var(--taille-statut);
     font-weight: bold;
-    padding: 5px 12px;
+    padding: 4px 12px;
     border-radius: 4px;
-    width: 100%;
+    display: inline-block;
 }
 
 .message-statut.alerte {
     background-color: var(--alerte-echec);
     color: var(--texte-clair);
-}
-
-/* Alignement central vertical du bloc cartes avec le centre de l'échiquier */
-.rangee-jeu-centree {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    width: 100%;
-}
-
-.colonne-cartes-cote {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    width: 132px;
-    flex-shrink: 0;
-}
-
-.zone-pioche,
-.zone-defausse-conteneur {
-    background-color: var(--fond-panneau);
-    border: 1px solid var(--bordure-echiquier);
-    border-radius: 6px;
-    padding: 8px 6px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    gap: 6px;
-}
-
-.zone-defausse {
-    width: calc(var(--largeur-carte) + 14px);
-    height: calc(var(--hauteur-carte) + 14px);
-    border: 2px dashed var(--case-claire);
-    border-radius: 8px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: rgba(0, 0, 0, 0.25);
-    transition: background-color 0.15s, border-color 0.15s;
-}
-
-.zone-defausse.survolee {
-    background-color: var(--surbrillance-selection);
-    border-style: solid;
-}
-
-.indice-defausse {
-    font-size: var(--taille-carte-texte);
-    color: var(--case-claire);
-    text-align: center;
-    padding: 4px;
 }
 
 .conteneur-echiquier {
@@ -285,156 +317,30 @@ body {
     touch-action: none;
 }
 
-.piece.en-deplacement,
-.carte-face.en-deplacement {
+.piece.en-deplacement {
     position: fixed;
     pointer-events: none;
     z-index: 1000;
     cursor: grabbing;
-    transform: translate(-50%, -50%) scale(1.1);
+    transform: translate(-50%, -50%) scale(1.12);
 }
 
-/* Mains des joueurs sous le plateau : fonds écru pour Blancs et marron pour Noirs */
-.zone-mains-joueurs {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    width: 100%;
-}
-
-.bloc-main {
-    border-radius: 6px;
-    padding: 8px 6px;
-    min-height: 108px;
-    opacity: 0.72;
-    transition: opacity 0.2s, box-shadow 0.2s;
-    min-width: 0;
-}
-
-.bloc-main-blanc {
-    background-color: var(--piece-ecru);
-    border: 2px solid var(--piece-marron);
-    color: var(--piece-marron);
-}
-
-.bloc-main-blanc h3 {
-    color: var(--piece-marron);
-}
-
-.bloc-main-noir {
-    background-color: var(--piece-marron);
-    border: 2px solid var(--piece-ecru);
-    color: var(--piece-ecru);
-}
-
-.bloc-main-noir h3 {
-    color: var(--piece-ecru);
-}
-
-.bloc-main.actif {
-    opacity: 1;
-    box-shadow: 0 0 12px rgba(255, 235, 59, 0.55);
-}
-
-.bloc-main h3 {
-    font-size: var(--taille-sous-titre);
-    text-align: center;
-    margin-bottom: 6px;
-    white-space: nowrap;
-}
-
-.liste-cartes-main {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: center;
-    gap: 4px;
-    min-height: var(--hauteur-carte-main);
-}
-
-/* Cartes (défausse et main compacte) */
-.carte-face {
-    width: var(--largeur-carte);
-    height: var(--hauteur-carte);
-    background-color: var(--carte-face-fond);
-    color: var(--carte-face-texte);
-    border: 2px solid var(--carte-bordure);
-    border-radius: 6px;
-    padding: 6px 4px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    text-align: center;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
-    cursor: grab;
-    touch-action: none;
-}
-
-.liste-cartes-main .carte-face {
-    width: var(--largeur-carte-main);
-    height: var(--hauteur-carte-main);
-    padding: 3px 2px;
-    flex-shrink: 1;
-}
-
-.carte-face.verrouillee {
-    cursor: pointer;
-}
-
-.carte-numero {
-    font-size: var(--taille-carte-chiffre);
-    font-weight: bold;
-    color: var(--carte-bordure);
-}
-
-.liste-cartes-main .carte-numero {
-    font-size: 1.05rem;
-}
-
-.carte-icone {
-    width: 34px;
-    height: 34px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.liste-cartes-main .carte-icone {
-    width: 24px;
-    height: 24px;
-}
-
-.carte-icone svg {
-    width: 100%;
-    height: 100%;
-}
-
-.carte-libelle {
-    font-size: var(--taille-carte-texte);
-    line-height: 1.1;
-}
-
-.liste-cartes-main .carte-libelle {
-    font-size: 0.62rem;
-}
-
-/* Fenêtre de lecture centrée au milieu de l'échiquier */
+/* Aperçu agrandi centré au milieu de l'échiquier */
 .apercu-carte {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    background-color: var(--carte-face-fond);
-    color: var(--carte-face-texte);
-    border: 3px solid var(--carte-bordure);
+    width: min(84%, 300px);
+    background-color: var(--carte-fond);
+    color: var(--carte-bordure);
+    border: 3px solid var(--bordure-echiquier);
     border-radius: 10px;
-    padding: 14px 20px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+    padding: 16px;
     text-align: center;
-    z-index: 500;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    z-index: 900;
     pointer-events: none;
-    width: min(84%, 280px);
 }
 
 .apercu-carte.cache {
@@ -442,62 +348,135 @@ body {
 }
 
 .apercu-carte-titre {
-    font-size: var(--taille-apercu-titre);
+    font-size: 1.2rem;
     font-weight: bold;
-    color: var(--carte-bordure);
+    margin-bottom: 8px;
     border-bottom: 1px solid var(--case-claire);
     padding-bottom: 6px;
-    margin-bottom: 8px;
 }
 
 .apercu-carte-texte {
-    font-size: var(--taille-apercu-texte);
-    line-height: 1.3;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.35;
 }
 
-.carte-pioche {
-    width: calc(var(--largeur-carte) + 10px);
-    height: calc(var(--hauteur-carte) + 14px);
-    background-color: var(--carte-dos-bleu-clair);
-    border: 3px solid var(--carte-bordure);
-    border-radius: 8px;
-    padding: 4px;
+/* Mains des joueurs sous l'échiquier */
+.mains-joueurs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    width: calc(var(--taille-echiquier) + 20px);
+}
+
+.bloc-main {
+    border-radius: 6px;
+    padding: 8px;
+    min-height: 108px;
+    opacity: 0.72;
+    transition: opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bloc-main.actif {
+    opacity: 1;
+    box-shadow: 0 0 0 2px #ffeb3b;
+}
+
+.bloc-main h2 {
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    white-space: nowrap;
+}
+
+.bloc-main-blanc {
+    background-color: var(--piece-ecru);
+    border: 2px solid var(--piece-ecru-contour);
+    color: var(--piece-marron);
+}
+
+.bloc-main-blanc h2 {
+    border-bottom: 1px solid var(--case-foncee);
+    color: var(--piece-marron);
+}
+
+.bloc-main-noir {
+    background-color: var(--piece-marron);
+    border: 2px solid var(--case-claire);
+    color: var(--piece-ecru);
+}
+
+.bloc-main-noir h2 {
+    border-bottom: 1px solid var(--case-claire);
+    color: var(--piece-ecru);
+}
+
+.liste-cartes-main {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    min-height: 70px;
+}
+
+.carte-face {
+    width: 46px;
+    height: 68px;
+    flex-shrink: 0;
+    background-color: var(--carte-fond);
+    color: var(--carte-bordure);
+    border: 2px solid var(--carte-bordure);
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2px;
+    cursor: grab;
+    touch-action: none;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.carte-face.verrouillee {
     cursor: pointer;
-    box-shadow: 3px 3px 0 var(--carte-bordure), 0 6px 12px rgba(0, 0, 0, 0.45);
+    opacity: 0.88;
+}
+
+.carte-face.en-deplacement {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1000;
+    cursor: grabbing;
+    transform: translate(-50%, -50%) scale(1.12);
+}
+
+.carte-icone {
+    width: 28px;
+    height: 28px;
     display: flex;
     justify-content: center;
     align-items: center;
-    animation: pulsation-pioche 1.4s infinite ease-in-out;
 }
 
-.carte-pioche:disabled {
-    opacity: 0.45;
-    cursor: default;
-    box-shadow: none;
-    animation: none;
-}
-
-@keyframes pulsation-pioche {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.04); }
-}
-
-.carte-pioche svg {
+.carte-icone svg {
     width: 100%;
     height: 100%;
 }
 
-.info-pioche {
-    font-size: var(--taille-carte-texte);
-    color: var(--case-claire);
+.carte-numero {
+    font-size: 1.25rem;
+    font-weight: bold;
+    line-height: 1.1;
+}
+
+.carte-libelle {
+    font-size: 0.62rem;
+    margin-top: 2px;
     text-align: center;
 }
 
 .panneau-controles {
     display: flex;
     justify-content: center;
-    width: 100%;
-    padding-bottom: 10px;
 }
 
 .bouton-action {
@@ -505,7 +484,7 @@ body {
     color: var(--texte-clair);
     border: 2px solid var(--case-claire);
     padding: 10px 18px;
-    font-size: var(--taille-statut);
+    font-size: 1rem;
     border-radius: 6px;
     cursor: pointer;
     font-weight: bold;
@@ -515,18 +494,21 @@ body {
     background-color: var(--bordure-echiquier);
 }
 
-.modale-promotion {
+/* Modales (Promotion et Règles) */
+.modale-promotion,
+.modale-regles {
     position: fixed;
     inset: 0;
     background-color: rgba(0, 0, 0, 0.72);
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 2000;
     padding: 16px;
+    z-index: 2000;
 }
 
-.modale-promotion.cache {
+.modale-promotion.cache,
+.modale-regles.cache {
     display: none;
 }
 
@@ -554,16 +536,15 @@ body {
     cursor: pointer;
 }
 
-/* Fenêtre des règles du jeu */
 .contenu-modale-regles {
     background-color: var(--fond-vert-fonce);
     border: 2px solid var(--case-claire);
     border-radius: 8px;
-    width: min(94vw, 640px);
+    width: min(94vw, 680px);
     max-height: 82vh;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
 }
 
 .entete-modale-regles {
@@ -571,45 +552,43 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 14px 18px;
-    border-bottom: 1px solid var(--case-foncee);
+    background-color: var(--fond-panneau);
+    border-bottom: 1px solid var(--case-claire);
 }
 
 .entete-modale-regles h2 {
-    font-size: var(--taille-statut);
+    font-size: 1.2rem;
     color: var(--case-claire);
 }
 
-.bouton-fermer-regles {
+.bouton-fermer {
     background-color: var(--case-foncee);
     color: var(--texte-clair);
     border: 1px solid var(--case-claire);
-    border-radius: 4px;
     padding: 5px 12px;
-    font-size: var(--taille-sous-titre);
+    border-radius: 5px;
     cursor: pointer;
     font-weight: bold;
 }
 
-.corps-regles {
+.corps-modale-regles {
     padding: 16px 20px;
     overflow-y: auto;
-    text-align: left;
     line-height: 1.45;
-    font-size: var(--taille-sous-titre);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    font-size: 0.95rem;
 }
 
-.corps-regles h3 {
+.corps-modale-regles section {
+    margin-bottom: 16px;
+}
+
+.corps-modale-regles h3 {
     color: var(--case-claire);
-    font-size: var(--taille-statut);
-    margin-bottom: 4px;
-    border-bottom: 1px solid var(--case-foncee);
-    padding-bottom: 3px;
+    margin-bottom: 8px;
+    font-size: 1.05rem;
 }
 
-.corps-regles ul {
+.corps-modale-regles ul {
     padding-left: 18px;
     display: flex;
     flex-direction: column;
