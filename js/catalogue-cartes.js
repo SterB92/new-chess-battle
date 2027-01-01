@@ -7,6 +7,16 @@ const CatalogueCartes = (() => {
         flecheRejouer: `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
             <path d="M27.5 13A11 11 0 1 0 28.5 21.5" fill="none" stroke="#1565c0" stroke-width="4.5" stroke-linecap="round"/>
             <path d="M28.5 6.5V14.5H20.5" fill="none" stroke="#1565c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+        zombie: `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+            <rect x="9" y="5" width="18" height="17" rx="4" fill="#689f38" stroke="#2e4d14" stroke-width="1.8"/>
+            <circle cx="14.5" cy="12.5" r="2.2" fill="#fff"/>
+            <circle cx="14.5" cy="12.5" r="1" fill="#1b1b1b"/>
+            <circle cx="21.5" cy="12.5" r="2.4" fill="#fff"/>
+            <circle cx="22" cy="12.5" r="1" fill="#1b1b1b"/>
+            <path d="M13 18h10M15 16.5v3M18 16.5v3M21 16.5v3" stroke="#2e4d14" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M12 22v10h12V22" fill="#5d4037" stroke="#2e1d18" stroke-width="1.6"/>
+            <path d="M12 24H5v3h7M24 24h7v3h-7" fill="#689f38" stroke="#2e4d14" stroke-width="1.5" stroke-linejoin="round"/>
         </svg>`
     };
 
@@ -18,6 +28,10 @@ const CatalogueCartes = (() => {
         rejouerCoup: {
             icone: 'flecheRejouer',
             description: "Vous pouvez rejouer"
+        },
+        ressusciterPiece: {
+            icone: 'zombie',
+            description: "Résurrection aléatoire d’une de vos pièces déjà prises"
         }
     };
 
@@ -25,7 +39,7 @@ const CatalogueCartes = (() => {
     const DEFINITIONS_CARTES = {
         1:  { action: 'suppressionAleatoire' },
         2:  { action: 'rejouerCoup' },
-        3:  { action: null },
+        3:  { action: 'ressusciterPiece' },
         4:  { action: 'suppressionAleatoire' },
         5:  { action: null },
         6:  { action: null },
@@ -37,7 +51,7 @@ const CatalogueCartes = (() => {
         12: { action: null },
         13: { action: 'suppressionAleatoire' },
         14: { action: 'rejouerCoup' },
-        15: { action: null },
+        15: { action: 'ressusciterPiece' },
         16: { action: 'suppressionAleatoire' },
         17: { action: null },
         18: { action: null },
@@ -46,7 +60,7 @@ const CatalogueCartes = (() => {
         21: { action: null },
         22: { action: 'suppressionAleatoire' },
         23: { action: 'rejouerCoup' },
-        24: { action: null },
+        24: { action: 'ressusciterPiece' },
         25: { action: null }
     };
 

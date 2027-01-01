@@ -215,6 +215,18 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        if (carteJouee.action === 'ressusciterPiece') {
+            const resultat = moteur.ressusciterPieceAleatoire(moteur.tour);
+            if (resultat) {
+                elJournal.textContent = resultat.descriptionAction;
+                elStatut.textContent = resultat.statutMessage;
+                elStatut.classList.toggle('alerte', resultat.estAlerte);
+                afficherTout();
+                afficherFenetreCentre('Action effectuée', resultat.messageCentre, 3500);
+            }
+            return;
+        }
+
         if (carteJouee.action === 'rejouerCoup') {
             moteur.activerRejouerCoup();
             elJournal.textContent = carteJouee.texteAction;

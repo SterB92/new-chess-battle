@@ -23,16 +23,20 @@ class MoteurEchecs {
         const ordre = ['tour', 'cavalier', 'fou', 'dame', 'roi', 'fou', 'cavalier', 'tour'];
         const grille = Array.from({ length: 8 }, () => Array(8).fill(null));
         for (let col = 0; col < 8; col++) {
-            grille[0][col] = { type: ordre[col], couleur: 'noir' };
-            grille[1][col] = { type: 'pion', couleur: 'noir' };
-            grille[6][col] = { type: 'pion', couleur: 'blanc' };
-            grille[7][col] = { type: ordre[col], couleur: 'blanc' };
+            grille[0][col] = { type: ordre[col], couleur: 'noir', colOrigine: col };
+            grille[1][col] = { type: 'pion', couleur: 'noir', colOrigine: col };
+            grille[6][col] = { type: 'pion', couleur: 'blanc', colOrigine: col };
+            grille[7][col] = { type: ordre[col], couleur: 'blanc', colOrigine: col };
         }
         return grille;
     }
 
     estDansPlateau(l, c) {
         return l >= 0 && l < 8 && c >= 0 && c < 8;
+    }
+
+    formaterCaseMajuscule(ligne, colonne) {
+        return `${String.fromCharCode(65 + colonne)}${8 - ligne}`;
     }
 
     clonerPlateau(plateau) {
@@ -399,7 +403,7 @@ class MoteurEchecs {
         };
         const nomType = nomsTypes[choix.piece.type];
         const couleurAdverseTexte = adversaire === 'blanc' ? 'blanc' : 'noir';
-        const caseCoord = `${String.fromCharCode(97 + choix.c)}${8 - choix.l}`;
+        const caseCoord = this.formaterCaseMajuscule(choix.l, choix.c);
         const messageCentre = `La pièce ${nomType} de couleur ${couleurAdverseTexte} sur la case ${caseCoord} a été enlevée`;
 
         const enEchecJoueur = this.estEnEchec(this.plateau, couleurJoueur);
@@ -413,6 +417,115 @@ class MoteurEchecs {
             statutMessage: enEchecJoueur
                 ? `Échec au roi pour ${nomJoueurPl} !`
                 : `Tour des ${couleurJoueur === 'blanc' ? 'Blancs' : 'Noirs'} - Déplacez maintenant une pièce d'échecs`
+        };
+    }
+
+    trouverColonneOrigineParDefaut(type, couleur) {
+        const colonnesParType = {
+            pion: [0, 1, 2, 3, 4, 5, 6, 7],
+            tour: [0, 7],
+            cavalier: [1, 6],
+            fou: [2, 5],
+            dame: [3],
+            roi: [4]
+        };
+        const candidats = colonnesParType[type] || [3];
+        const ligne = type === 'pion'
+            ? (couleur === 'blanc' ? 6 : 1)
+            : (couleur === 'blanc' ? 7 : 0);
+
+        for (const col of candidats) {
+            if (!this.plateau[ligne][col]) return col;
+        }
+        return candidats[0];
+    }
+
+    ressusciterPieceAleatoire(couleurJoueur) {
+        if (this.partieTerminee) return null;
+        const listeCaptures = couleurJoueur === 'blanc' ? this.capturesParNoirs : this.capturesParBlancs;
+        const nomJoueurMaj = couleurJoueur === 'blanc' ? 'Blancs' : 'Noirs';
+        const nomJoueurPl = couleurJoueur === 'blanc' ? 'les Blancs' : 'les Noirs';
+
+        if (listeCaptures.length === 0) {
+            const msgVide = "Aucune pièce prise à ressusciter";
+            const enEchec = this.estEnEchec(this.plateau, couleurJoueur);
+            return {
+                pieceRessuscitee: null,
+                messageCentre: msgVide,
+                descriptionAction: msgVide,
+                estAlerte: enEchec,
+                statutMessage: enEchec
+                    ? `Échec au roi pour ${nomJoueurPl} !`
+                    : `Tour des ${nomJoueurMaj} - Déplacez maintenant une pièce d'échecs`
+            };
+        }
+
+        const indexAleatoire = Math.floor(Math.random() * listeCaptures.length);
+        const piece = listeCaptures[indexAleatoire];
+        const ligne = piece.type === 'pion'
+            ? (couleurJoueur === 'blanc' ? 6 : 1)
+            : (couleurJoueur === 'blanc' ? 7 : 0);
+        const colDepart = (typeof piece.colOrigine === 'number')
+            ? piece.colOrigine
+            : this.trouverColonneOrigineParDefaut(piece.type, couleurJoueur);
+
+        let colLibre = -1;
+        if (!this.plateau[ligne][colDepart]) {
+            colLibre = colDepart;
+        } else {
+            for (let decalage = 1; decalage < 8; decalage++) {
+                const colGauche = colDepart - decalage;
+                if (colGauche >= 0 && !this.plateau[ligne][colGauche]) {
+                    colLibre = colGauche;
+                    break;
+                }
+                const colDroite = colDepart + decalage;
+                if (colDroite < 8 && !this.plateau[ligne][colDroite]) {
+                    colLibre = colDroite;
+                    break;
+                }
+            }
+        }
+
+        if (colLibre === -1) {
+            const msgLignePleine = "Impossible de ressusciter : la ligne d'origine est complète";
+            const enEchec = this.estEnEchec(this.plateau, couleurJoueur);
+            return {
+                pieceRessuscitee: null,
+                messageCentre: msgLignePleine,
+                descriptionAction: msgLignePleine,
+                estAlerte: enEchec,
+                statutMessage: enEchec
+                    ? `Échec au roi pour ${nomJoueurPl} !`
+                    : `Tour des ${nomJoueurMaj} - Déplacez maintenant une pièce d'échecs`
+            };
+        }
+
+        listeCaptures.splice(indexAleatoire, 1);
+        this.plateau[ligne][colLibre] = piece;
+
+        const nomsTypes = {
+            pion: 'pion',
+            tour: 'tour',
+            cavalier: 'cavalier',
+            fou: 'fou',
+            dame: 'dame',
+            roi: 'roi'
+        };
+        const nomType = nomsTypes[piece.type];
+        const caseCoord = this.formaterCaseMajuscule(ligne, colLibre);
+        const messageCentre = `La pièce ${nomType} a été ressuscitée et a été remise sur l'échiquier en case ${caseCoord}`;
+
+        const enEchecJoueur = this.estEnEchec(this.plateau, couleurJoueur);
+
+        return {
+            pieceRessuscitee: piece,
+            messageCentre,
+            descriptionAction: messageCentre,
+            estAlerte: enEchecJoueur,
+            statutMessage: enEchecJoueur
+                ? `Échec au roi pour ${nomJoueurPl} !`
+                : `Tour des ${nomJoueurMaj} - Déplacez maintenant une pièce d'échecs`
         };
     }
 
