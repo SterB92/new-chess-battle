@@ -31,9 +31,9 @@ const ReglesJeu = (() => {
                 "Lire une carte : maintenez appuyé sur n'importe quelle carte pour afficher son action en grand au centre de l'échiquier.",
                 "Quand jouer une carte : vous devez obligatoirement posséder 5 cartes en main pour avoir le droit d'en jouer une.",
                 "Comment jouer une carte : avant de déplacer votre pièce d'échecs, glissez l'une de vos 5 cartes vers l'emplacement « Carte jouée » à gauche de l'échiquier. Vous ne piochez pas après avoir joué une carte : vous déplacez directement votre pièce, et vous piocherez au tour suivant pour compléter votre main.",
-                "Cartes Croix rouge (Suppression) : lorsque vous jouez l'une de ces cartes, une pièce adverse présente sur l'échiquier (hors Roi) est choisie au hasard, retirée immédiatement du plateau et ajoutée à vos pièces capturées avant que vous ne jouiez votre coup.",
-                "Cartes Flèche bleue circulaire (Rejouer) : lorsque vous jouez l'une de ces cartes, vous pouvez jouer deux coups consécutifs durant votre tour (sauf si votre premier coup met l'adversaire échec et mat).",
-                "Cartes Zombie (Résurrection) : lorsque vous jouez l'une de ces cartes, l'une de vos pièces capturées est choisie au hasard et replacée sur sa case d'origine (ou sur la case libre la plus proche à gauche ou à droite sur sa ligne de départ)."
+                "Cartes Croix rouge — Suppression (cartes 1, 4, 7, 10, 13, 16, 19, 22) : lorsque vous jouez l'une de ces cartes, une pièce adverse présente sur l'échiquier (hors Roi) est choisie au hasard, retirée immédiatement du plateau et ajoutée à vos pièces capturées avant que vous ne jouiez votre coup.",
+                "Cartes Flèche bleue circulaire — Rejouer (cartes 2, 8, 14, 20, 23) : lorsque vous jouez l'une de ces cartes, vous pouvez jouer deux coups consécutifs durant votre tour (sauf si votre premier coup met l'adversaire échec et mat).",
+                "Cartes Zombie — Résurrection (cartes 3, 9, 15, 18, 24) : lorsque vous jouez l'une de ces cartes, l'une de vos pièces capturées est choisie au hasard et replacée sur sa case d'origine (ou sur la case libre la plus proche à gauche ou à droite sur sa ligne de départ)."
             ]
         }
     ];
